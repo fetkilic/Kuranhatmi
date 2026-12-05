@@ -46,6 +46,7 @@
     margin-bottom:16px;padding-bottom:12px;border-bottom:1px solid var(--line);
   }
   .sezon-chip{display:inline-block;vertical-align:middle;margin-left:6px;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;font-size:11px;font-weight:800;letter-spacing:.3px;color:var(--teal);border:1px solid var(--line);border-radius:999px;padding:2px 8px;}
+  .sezon-chip.sm{font-size:10px;padding:1px 6px;margin-left:2px;}
   .sezon-head{grid-column:1/-1;font-family:Georgia,serif;font-size:13px;font-weight:800;color:var(--gold);letter-spacing:.5px;margin:6px 2px 0;border-bottom:1px solid var(--line);padding-bottom:4px;}
   .sec-title{font-size:21px;font-weight:800;color:var(--gold);letter-spacing:.5px;font-family:Georgia,"Times New Roman",serif;}
   .sec-right{display:flex;align-items:center;gap:8px;flex-wrap:wrap;row-gap:6px;}
@@ -507,7 +508,7 @@
   <div id="app"></div>
 
   <footer>Bir cüzü "okundu" işaretlemek için karta dokunun. Her yeni hatimde okuyucuların cüzü bir ileri kayar. Firebase bağlıyken işaretlemeler tüm aileyle gerçek zamanlı paylaşılır.</footer>
-  <div class="app-version">V1.25.0</div>
+  <div class="app-version">V1.26.0</div>
 </div>
 
 <input type="file" id="photoInput" accept="image/*" style="display:none;" onchange="onPhotoSelected(this)">
@@ -549,7 +550,7 @@
 <script src="https://www.gstatic.com/firebasejs/12.15.0/firebase-database-compat.js"></script>
 <script>
 /* ---- Sürüm & otomatik güncelleme ---- */
-const APP_VERSION = '1.25.0';
+const APP_VERSION = '1.26.0';
 (function(){
   try{
     const vEl = document.querySelector('.app-version');
@@ -2388,7 +2389,7 @@ function mineHTML(){
       ? '<span class="badge-extra" title="Bir gönüllünün ekstra üstlendiği cüz">🤝</span>' : '';
     heroHTML = '<div class="row hero-card"'+data+'>'
       + '<div class="hero-lbl">⏰ Sırada</div>'
-      + '<div class="hero-cuz">'+hero.h+'. Hatim · <span class="cuz-anim" id="heroCuzNum">'+hero.c+'</span>. Cüz'+(secN?' <span style="color:var(--sec);">۩'+(secN>=2?'2':'')+'</span>':'')+' '+heroExtra+'</div>'
+      + '<div class="hero-cuz">'+hero.h+'. Hatim <span class="sezon-chip">'+sezonTag(hero.h)+'</span> · <span class="cuz-anim" id="heroCuzNum">'+hero.c+'</span>. Cüz'+(secN?' <span style="color:var(--sec);">۩'+(secN>=2?'2':'')+'</span>':'')+' '+heroExtra+'</div>'
       + '<div class="hero-sub">Son tarih: '+hatimDate(hero.h)+' · 18:00 — '+daysLeftLabel(hero.h)+'</div>'
       + (interactive ? '<div class="hero-btn">Okundu olarak işaretle</div>' : '')
       + '</div>';
@@ -2412,7 +2413,7 @@ function mineHTML(){
              : (isOpenCuz(it.h, it.c) ? '<span class="tl-st wait" style="color:#fcd34d;">🙋 havuzda</span>' : '<span class="tl-st wait">bekliyor</span>');
     return '<div class="row tl-item'+(it.done?' done':'')+'"'+data+'>'
         + '<span class="tl-dot'+(it.done?' done':'')+'"></span>'
-        + '<div class="tl-body"><div class="tl-h">'+it.h+'. Hatim · '+it.c+'. Cüz'+(secN?' <span style="color:var(--sec);">۩'+(secN>=2?'2':'')+'</span>':'')+' '+itExtra+'</div>'
+        + '<div class="tl-body"><div class="tl-h">'+it.h+'. Hatim <span class="sezon-chip sm">'+sezonTag(it.h)+'</span> · '+it.c+'. Cüz'+(secN?' <span style="color:var(--sec);">۩'+(secN>=2?'2':'')+'</span>':'')+' '+itExtra+'</div>'
         + '<div class="tl-d">'+hatimDate(it.h)+'</div></div>'
         + st + '</div>';
   }
