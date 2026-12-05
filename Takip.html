@@ -508,7 +508,7 @@
   <div id="app"></div>
 
   <footer>Bir cüzü "okundu" işaretlemek için karta dokunun. Her yeni hatimde okuyucuların cüzü bir ileri kayar. Firebase bağlıyken işaretlemeler tüm aileyle gerçek zamanlı paylaşılır.</footer>
-  <div class="app-version">V1.26.0</div>
+  <div class="app-version">V1.27.0</div>
 </div>
 
 <input type="file" id="photoInput" accept="image/*" style="display:none;" onchange="onPhotoSelected(this)">
@@ -550,7 +550,7 @@
 <script src="https://www.gstatic.com/firebasejs/12.15.0/firebase-database-compat.js"></script>
 <script>
 /* ---- Sürüm & otomatik güncelleme ---- */
-const APP_VERSION = '1.26.0';
+const APP_VERSION = '1.27.0';
 (function(){
   try{
     const vEl = document.querySelector('.app-version');
@@ -1006,6 +1006,7 @@ modal.addEventListener('click', function(e){
     if(a === 'adm-add'){ syncAdminInputs(); adminRows.push({name:'', active:true}); showAdminPanel(); return; }
     if(a === 'adm-add-place'){ syncAdminInputs(); adminRows.push({name:'Gönüllü', active:true, placeholder:true}); showAdminPanel(); return; }
     if(a === 'adm-transfer'){ showTransferPicker(); return; }
+    if(a === 'adm-merge'){ syncAdminInputs(); showMergePicker(); return; }
     if(a === 'adm-add-manuel'){ syncAdminInputs(); adminRows.push({name:'Özel Kullanıcı', active:true, manuel:true}); showAdminPanel(); return; }
     if(a === 'adm-to-place'){ syncAdminInputs(); showToPlacePicker(); return; }
     if(a === 'adm-set-place'){ const i = +b.dataset.ai; if(adminRows[i]){ adminRows[i].placeholder = true; adminRows[i].volunteer = false; } showAdminPanel(); return; }
@@ -1174,6 +1175,7 @@ function showAdminPanel(){
         +'<button class="btn admin-add manuel" data-action="adm-add-manuel">＋ Özel (Manuel) Kullanıcı Ekle</button>'
         +'<button class="btn admin-add place" data-action="adm-add-place">＋ Gönüllü yeri ekle</button>'
         +'<button class="btn admin-add" data-action="adm-transfer" style="background:#1a2e4d;border-color:#2f5aa8;color:#c9dcff;">🔀 Cüzleri Başka Kişiye Taşı</button>'
+        +'<button class="btn admin-add" data-action="adm-merge" style="background:#2a1d3d;border-color:#7a4fb0;color:#e2d0ff;">🔗 Özel Kişiyle Birleştir</button>'
         +'</div>',
     okText:'Kaydet',
     onOk:saveAdminParticipants
@@ -1223,6 +1225,56 @@ function transferCuzOwnership(fromIdx, toIdx){
   if(useFirebase){ fbRoot().update(updates); }
   else { save(); render(); }
   uiAlert('✓ Taşındı', count+' cüz başarıyla taşındı.');
+}
+function showMergePicker(){
+  let slotOpts = '', manOpts = '';
+  adminRows.forEach(function(r, i){
+    const nm = (r.name||'').trim() || ('Katılımcı '+(i+1));
+    if(r.placeholder) slotOpts += '<option value="'+i+'">'+escAttr((i+1)+'. '+nm+' (gönüllü yeri)')+'</option>';
+    else if(r.manuel) manOpts += '<option value="'+i+'">'+escAttr((i+1)+'. '+nm+(r.active?'':' (pasif)'))+'</option>';
+  });
+  if(!slotOpts || !manOpts){
+    uiAlert('Birleştirilemez', 'Birleştirmek için en az bir gönüllü yeri (Yer ✓) ve bir Özel kullanıcı (Özel ✓) olmalı.');
+    return;
+  }
+  uiConfirm({
+    wide:true,
+    title:'🔗 Özel Kişiyle Birleştir',
+    body:'<div class="admin-note">Gönüllü yerinin <b>sıradaki slotu</b> seçilen özel kişiye geçer: slot onun adını alır, normal sıralı kişi olur (Yer işareti kalkar). Özel kişinin eski kaydı pasife alınır ve ona elle atanmış cüzler yeni slota taşınır. Slot sırası değişmez, kayma olmaz.</div>'
+        +'<div style="margin-top:10px;font-size:12px;color:var(--muted);font-weight:700;">Gönüllü yeri (slot)</div>'
+        +'<select id="mergeSlot" class="admin-input" style="width:100%;">'+slotOpts+'</select>'
+        +'<div style="margin-top:10px;font-size:12px;color:var(--muted);font-weight:700;">Özel kişi</div>'
+        +'<select id="mergeMan" class="admin-input" style="width:100%;">'+manOpts+'</select>',
+    okText:'Birleştir', cancelText:'Vazgeç',
+    onOk:function(){
+      const si = +document.getElementById('mergeSlot').value;
+      const mi = +document.getElementById('mergeMan').value;
+      mergeSlotWithSpecial(si, mi);
+    }
+  });
+}
+function mergeSlotWithSpecial(si, mi){
+  const slot = adminRows[si], man = adminRows[mi];
+  if(!slot || !man || si === mi) return;
+  // overrides: özel kişiye elle atanmış cüzleri yeni slota taşı
+  const updates = {}; let moved = 0;
+  for(let h=1; h<=state.hatimCount; h++){
+    for(let c=1;c<=30;c++){
+      if(state.overrides && state.overrides[h] && state.overrides[h][c] === mi){
+        moved++;
+        if(useFirebase) updates['overrides/'+h+'/'+c] = si; else state.overrides[h][c] = si;
+      }
+    }
+  }
+  if(useFirebase && moved) fbRoot().update(updates);
+  slot.name = man.name;
+  slot.placeholder = false; slot.volunteer = !!man.volunteer; slot.manuel = false; slot.active = true;
+  man.active = false; man.manuel = false; man.volunteer = false;
+  saveAdminParticipants();
+  setTimeout(function(){
+    showAdminPanel();
+    setTimeout(function(){ uiAlert('✓ Birleştirildi', escAttr(slot.name)+' artık '+(si+1)+'. sırada. '+moved+' elle atanmış cüz taşındı.'); }, 50);
+  }, 50);
 }
 function showToPlacePicker(){
   let rows = '';
