@@ -1,0 +1,101 @@
+# Hatim Takip · günlük Firebase yedeği
+# Dosya yolu (repoda): .github/workflows/backup.yml
+#
+# Her gün Firebase verisini indirir, kişisel alanları (ip, şehir, ziyaret kaydı, fotoğraflar) çıkarır
+# ve "veri-yedek" dalına yazar. Ayrı dal olduğu için GitHub Pages'i yeniden yayınlatmaz.
+# Veri hiç değişmediyse yeni dosya yazılmaz. Son 90 yedek tutulur.
+# Geri yükleme: uygulamada Daha → Yedek & Geri Yükle → Dosyadan geri yükle.
+
+name: Hatim günlük yedek
+
+on:
+  schedule:
+    - cron: '23 3 * * *'   # her gün 03:23 UTC (Hollanda saatiyle 04:23 / 05:23)
+  workflow_dispatch:        # Actions sekmesinden elle de çalıştırılabilir
+
+permissions:
+  contents: write
+
+concurrency:
+  group: hatim-yedek
+  cancel-in-progress: false
+
+env:
+  DB_URL: https://hatim-takip-bd12a-default-rtdb.europe-west1.firebasedatabase.app/hatim.json
+  BRANCH: veri-yedek
+  KEEP: "90"
+
+jobs:
+  yedek:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Firebase verisini indir
+        run: |
+          set -euo pipefail
+          curl -fsS --retry 4 --retry-delay 10 --retry-all-errors --max-time 90 "$DB_URL" -o ham.json
+          ls -l ham.json
+
+      - name: Doğrula ve kişisel alanları temizle
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import json, sys
+          try:
+              d = json.load(open('ham.json', encoding='utf-8'))
+          except Exception as e:
+              sys.exit('HATA: indirilen veri JSON değil (%s). Yedek yazılmadı.' % e)
+          if not isinstance(d, dict) or not d.get('meta') or not d.get('done'):
+              sys.exit('HATA: veri boş ya da beklenen yapıda değil (meta/done yok). Yedek yazılmadı.')
+          for k in ('visits', 'photos'):
+              d.pop(k, None)
+          def temizle(o):
+              if isinstance(o, dict):
+                  return {k: temizle(v) for k, v in o.items() if k not in ('ip', 'city')}
+              if isinstance(o, list):
+                  return [temizle(v) for v in o]
+              return o
+          d = temizle(d)
+          with open('temiz.json', 'w', encoding='utf-8') as f:
+              json.dump(d, f, ensure_ascii=False, sort_keys=True, indent=1)
+              f.write('\n')
+          okunan = 0
+          for h in (d['done'].items() if isinstance(d['done'], dict) else enumerate(d['done'])):
+              v = h[1]
+              if isinstance(v, dict): okunan += sum(1 for x in v.values() if x)
+              elif isinstance(v, list): okunan += sum(1 for x in v if x)
+          print('Tamam: %d okunmuş cüz, %d bayt' % (okunan, len(json.dumps(d))))
+          PY
+
+      - name: Yedeği veri-yedek dalına yaz
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          REPO_URL="${REPO_URL:-https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git}"
+          TARIH="${TARIH:-$(TZ=Europe/Amsterdam date +%F)}"
+          rm -rf yedek
+          if git ls-remote --exit-code --heads "$REPO_URL" "$BRANCH" >/dev/null 2>&1; then
+            git clone --quiet --depth 1 --branch "$BRANCH" "$REPO_URL" yedek
+          else
+            git init --quiet -b "$BRANCH" yedek
+            git -C yedek remote add origin "$REPO_URL"
+          fi
+          cd yedek
+          git config user.name "hatim-yedek"
+          git config user.email "hatim-yedek@users.noreply.github.com"
+          if [ -f son.json ] && cmp -s son.json ../temiz.json; then
+            echo "Veri son yedekten beri değişmemiş; yeni dosya yazılmadı."
+            exit 0
+          fi
+          cp ../temiz.json "hatim-$TARIH.json"
+          cp ../temiz.json son.json
+          ls -1 hatim-*.json | sort | head -n -"$KEEP" | xargs -r git rm -q --
+          git add -A
+          if git diff --cached --quiet; then
+            echo "Değişiklik yok."
+            exit 0
+          fi
+          git commit --quiet -m "Yedek $TARIH"
+          git push --quiet origin "$BRANCH"
+          echo "Yedek yazıldı: hatim-$TARIH.json ($(ls -1 hatim-*.json | wc -l) dosya tutuluyor)"
