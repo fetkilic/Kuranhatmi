@@ -484,6 +484,115 @@
   .stats-banner .line{font-size:11.5px;color:var(--muted);}
   .stats-banner .line b{color:var(--gold2);font-weight:800;}
   .stats-banner .line b.g{color:var(--green-l);}
+
+  /* ===== V1.28 ===== */
+  :root{--zf:1;}
+  .wrap{zoom:var(--zf);}
+  .modal-card{zoom:var(--zf);max-height:calc((100vh - 40px) / var(--zf));}
+  .bottom-nav{zoom:var(--zf);}
+  body{padding-bottom:calc(30px + 66px * var(--zf));}
+  .status.cache{color:var(--gold2);border-color:#6a5528;}
+
+  /* son tarih şeridi + boşta cüz bandı */
+  .dl-strip{display:flex;align-items:center;gap:10px;margin:0 0 14px;padding:10px 12px;border-radius:12px;
+    border:1px solid #6a5528;background:rgba(217,180,74,.10);color:var(--gold2);font-size:14px;font-weight:800;line-height:1.3;}
+  .dl-strip[hidden]{display:none;}
+  .dl-strip.urgent{border-color:#b45309;background:rgba(217,119,6,.16);color:#fcd34d;}
+  .dl-strip.late{border-color:#7f2a2a;background:rgba(239,68,68,.12);color:#fca5a5;}
+  .dl-strip.pool{border-color:#1f6b66;background:rgba(51,173,164,.12);color:#5fd6cd;}
+  .dl-strip .dl-ico{flex:none;font-size:20px;}
+  .dl-strip .dl-txt{flex:1;min-width:0;}
+  .dl-strip .dl-sub{display:block;font-size:12px;font-weight:600;color:var(--muted);margin-top:2px;}
+  .dl-strip .dl-btn{flex:none;background:rgba(255,255,255,.07);border:1px solid currentColor;color:inherit;
+    font-weight:800;font-size:12.5px;padding:7px 12px;border-radius:9px;cursor:pointer;font-family:inherit;}
+
+  /* alt menü Havuz rozeti */
+  .bn-item{position:relative;}
+  .bn-badge{position:absolute;top:3px;left:calc(50% + 5px);min-width:18px;height:18px;padding:0 4px;border-radius:999px;
+    background:#d97706;color:#fff;font-size:10px;font-weight:800;display:flex;align-items:center;justify-content:center;
+    line-height:1;border:2px solid #221a11;box-sizing:border-box;}
+
+  /* sezon özeti */
+  .sz-legend{display:flex;gap:14px;flex-wrap:wrap;font-size:11.5px;color:var(--muted);margin:0 0 12px;}
+  .sz-legend span{display:inline-flex;align-items:center;gap:6px;}
+  .sz-dot{display:inline-block;width:12px;height:12px;border-radius:4px;border:1px solid var(--line);background:var(--card);}
+  .sz-dot.st-done{background:var(--green-bg);border-color:#2f6b45;}
+  .sz-dot.st-part{background:rgba(217,180,74,.35);border-color:#6a5528;}
+  .sz-card{background:var(--bg2);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:12px;}
+  .sz-card.cur{border-color:#6a5528;}
+  .sz-head{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;}
+  .sz-title{font-family:Georgia,"Times New Roman",serif;font-size:17px;font-weight:800;color:var(--gold2);}
+  .sz-range{color:var(--muted);font-size:12px;}
+  .sz-pill{margin-left:auto;font-size:12px;font-weight:800;color:var(--green-l);background:rgba(70,201,138,.12);
+    border:1px solid #2f6b45;padding:2px 9px;border-radius:999px;}
+  .sz-bar{height:6px;background:var(--card);border-radius:999px;overflow:hidden;margin:10px 0;}
+  .sz-bar i{display:block;height:100%;background:linear-gradient(90deg,#cc9a33,#46c98a);}
+  .sz-grid{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;}
+  .sz-cell{aspect-ratio:1/1;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--text);
+    font-weight:800;font-size:12px;cursor:pointer;padding:0;display:flex;align-items:center;justify-content:center;font-family:inherit;}
+  .sz-cell.st-done{background:var(--green-bg);border-color:#2f6b45;color:var(--green-l);}
+  .sz-cell.st-part{color:var(--gold2);border-color:#6a5528;
+    background:linear-gradient(to top,rgba(217,180,74,.34) var(--p,0%),var(--card) var(--p,0%));}
+  .sz-cell.st-future,.sz-cell.st-removed{opacity:.32;cursor:default;color:var(--muted);}
+  .sz-cell.st-removed{text-decoration:line-through;}
+  .sz-meta{margin-top:10px;font-size:12.5px;color:var(--muted);}
+  .sz-done{margin-top:10px;padding:10px 12px;border-radius:10px;background:rgba(70,201,138,.10);border:1px solid #2f6b45;
+    color:var(--green-l);font-weight:800;font-size:13.5px;}
+  .sz-share{width:100%;margin-top:10px;}
+
+  /* arşiv sezon grupları, hatim seçici */
+  .arch-sz{margin-top:12px;}
+  .arch-sz-head{width:100%;display:flex;justify-content:space-between;align-items:center;gap:10px;background:var(--card);
+    border:1px solid var(--line);color:var(--gold2);padding:11px 14px;border-radius:10px;font-weight:800;font-size:14px;
+    cursor:pointer;font-family:Georgia,"Times New Roman",serif;}
+  .arch-sz-count{color:var(--muted);font-weight:700;font-size:12px;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;}
+  .pick-done{grid-column:1/-1;}
+  .pick-done > summary{cursor:pointer;color:var(--green-l);font-weight:800;font-size:13px;padding:8px 2px;list-style:none;}
+  .pick-done > summary::-webkit-details-marker{display:none;}
+  .pick-done > summary::before{content:'▸ ';}
+  .pick-done[open] > summary::before{content:'▾ ';}
+  .pick-subgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:8px;}
+  @media(max-width:560px){.pick-subgrid{grid-template-columns:repeat(2,1fr);}}
+  @media(max-width:380px){.pick-subgrid{grid-template-columns:1fr;}}
+  .fs-opt{display:flex;flex-direction:column;gap:4px;}
+  .fs-demo{font-size:12px;color:var(--muted);font-weight:600;}
+
+  /* hızlı ara */
+  .srch-res{display:flex;flex-direction:column;gap:7px;margin-top:12px;max-height:46vh;overflow-y:auto;}
+  .sr-count{font-size:12px;color:var(--muted);font-weight:700;}
+  .sr-row{display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%;text-align:left;background:var(--bg2);
+    border:1px solid var(--line);color:var(--text);border-radius:10px;padding:10px 12px;cursor:pointer;font-family:inherit;}
+  .sr-row:hover{border-color:#d9b44a;}
+  .sr-main{display:flex;flex-direction:column;gap:2px;min-width:0;font-size:13.5px;}
+  .sr-main i{color:var(--muted);font-style:normal;font-size:11.5px;}
+  .sr-nm{color:var(--muted);font-size:12.5px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+  .sr-st{flex:none;font-size:11px;font-weight:800;padding:3px 9px;border-radius:999px;white-space:nowrap;}
+  .sr-st.ok{color:var(--green-l);background:rgba(70,201,138,.14);border:1px solid #2f6b45;}
+  .sr-st.wait{color:var(--gold2);background:rgba(217,180,74,.14);border:1px solid #6a5528;}
+  .sr-st.open{color:#fcd34d;background:rgba(217,119,6,.18);border:1px solid #b45309;}
+  .row.flash{animation:rowFlash 1.1s ease 2;}
+  @keyframes rowFlash{0%,100%{box-shadow:0 0 0 0 rgba(217,180,74,0);}50%{box-shadow:0 0 0 4px rgba(217,180,74,.55);}}
+
+  /* yedek */
+  .bk-actions{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0;}
+  .bk-actions .btn{flex:1 1 150px;}
+  .bk-sub{font-size:12px;font-weight:800;color:var(--gold2);margin:14px 0 8px;}
+  .bk-sub span{color:var(--muted);font-weight:600;}
+  .bk-row{display:flex;align-items:center;gap:10px;background:var(--bg2);border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin-bottom:8px;}
+  .bk-main{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px;font-size:13px;}
+  .bk-why{color:var(--text);font-weight:700;}
+  .bk-st{color:var(--muted);font-size:12px;}
+  .bk-btn{flex:none;padding:7px 12px;font-size:12.5px;}
+
+  /* yükleme iskeleti */
+  .skel{display:flex;flex-direction:column;gap:12px;padding:6px 0;}
+  .skel-bar,.skel-card{border-radius:12px;border:1px solid var(--line);
+    background:linear-gradient(90deg,var(--card) 0%,#2c2115 50%,var(--card) 100%);background-size:200% 100%;animation:skel 1.4s ease-in-out infinite;}
+  .skel-bar{height:18px;width:46%;}
+  .skel-card{height:64px;}
+  .skel-note{text-align:center;color:var(--muted);font-size:12.5px;margin-top:6px;}
+  @keyframes skel{0%{background-position:200% 0;}100%{background-position:-200% 0;}}
+  @media (prefers-reduced-motion:reduce){.skel-bar,.skel-card{animation:none;}}
 </style>
 </head>
 <body>
@@ -505,10 +614,10 @@
     <span class="install-close" id="installClose">✕</span>
   </div>
 
-  <div id="app"></div>
+  <div id="app"><div class="skel" aria-hidden="true"><div class="skel-bar"></div><div class="skel-card"></div><div class="skel-card"></div><div class="skel-card"></div></div></div>
 
   <footer>Bir cüzü "okundu" işaretlemek için karta dokunun. Her yeni hatimde okuyucuların cüzü bir ileri kayar. Firebase bağlıyken işaretlemeler tüm aileyle gerçek zamanlı paylaşılır.</footer>
-  <div class="app-version">V1.27.0</div>
+  <div class="app-version">V1.28.1</div>
 </div>
 
 <input type="file" id="photoInput" accept="image/*" style="display:none;" onchange="onPhotoSelected(this)">
@@ -550,7 +659,7 @@
 <script src="https://www.gstatic.com/firebasejs/12.15.0/firebase-database-compat.js"></script>
 <script>
 /* ---- Sürüm & otomatik güncelleme ---- */
-const APP_VERSION = '1.27.0';
+const APP_VERSION = '1.28.1';
 (function(){
   try{
     const vEl = document.querySelector('.app-version');
@@ -794,18 +903,21 @@ function displayName(c, h){
   return liveName(i);
 }
 
-const BASE = new Date(2026, 5, 25, 18, 0);
+const TR_OFFSET_H = 3; // Türkiye saati: UTC+3, yaz/kış saati yok
+const DEADLINE_H = 20; // son tarih saati (Türkiye saati)
+const DEADLINE_LABEL = String(DEADLINE_H).padStart(2, '0') + ':00';
+const BASE = new Date(Date.UTC(2026, 5, 25, DEADLINE_H - TR_OFFSET_H, 0)); // 1. hatim: 25.06.2026 20:00 (TR)
 const GUN = ["Pazar","Pazartesi","Salı","Çarşamba","Perşembe","Cuma","Cumartesi"];
 function hatimDeadlineDate(h){
-  const d = new Date(BASE.getTime());
-  d.setDate(d.getDate() + (h - 1) * 7);
-  return d;
+  return new Date(BASE.getTime() + (h - 1) * 7 * 86400000);
+}
+function trParts(h){
+  const d = new Date(hatimDeadlineDate(h).getTime() + TR_OFFSET_H * 3600000);
+  return { y:d.getUTCFullYear(), m:d.getUTCMonth(), d:d.getUTCDate(), dow:d.getUTCDay() };
 }
 function hatimDate(h){
-  const d = hatimDeadlineDate(h);
-  const dd = String(d.getDate()).padStart(2,'0');
-  const mm = String(d.getMonth()+1).padStart(2,'0');
-  return GUN[d.getDay()] + " " + dd + "." + mm + "." + d.getFullYear();
+  const p = trParts(h);
+  return GUN[p.dow] + " " + String(p.d).padStart(2,'0') + "." + String(p.m+1).padStart(2,'0') + "." + p.y;
 }
 
 const firebaseConfig = {
@@ -827,7 +939,7 @@ function setStatus(s){
   const el = document.getElementById('status'); if(!el) return;
   el.className = 'status ' + s;
   el.textContent = ({
-    ok:'🟢 Senkronize · canlı', connecting:'🟡 Bağlanıyor…',
+    ok:'🟢 Senkronize · canlı', connecting:'🟡 Bağlanıyor…', cache:'📦 Son bilinen veri · bağlanıyor…',
     offline:'🔴 Bağlantı yok', local:'⚪ Yerel mod · sadece bu cihaz'
   })[s] || s;
 }
@@ -878,7 +990,8 @@ function countDone(h){ const o = state.done[h] || {}; return Object.keys(o).filt
 function isArchived(h){ return state.archived.indexOf(h) !== -1; }
 function isRemoved(h){ return state.removed.indexOf(h) !== -1; }
 
-function applySnap(val){
+function applySnap(val, fromCache){
+  if(!fromCache){ _rawSnap = val; if(useFirebase){ const first = !_gotLive; _gotLive = true; if(_fromCache || first){ _fromCache = false; refreshStatus(); } } }
   val = val || {};
   state.hatimCount = (val.meta && val.meta.hatimCount) || 1;
   state.done = val.done || {};
@@ -903,8 +1016,10 @@ function applySnap(val){
   state.photos = val.photos || {};
   state.visits = val.visits || {};
   state.broadcast = val.broadcast || null;
-  checkBroadcast();
   if(state.hatimCount < 1) state.hatimCount = 1;
+  if(fromCache){ render(); return; }
+  cacheSnapshot();
+  checkBroadcast();
   const currentCycle = Math.floor((state.hatimCount - 1) / 30);
   if(currentCycle >= 1){
     const newSeeds = {};
@@ -947,6 +1062,7 @@ function updateBottomNav(){
   bottomNav.querySelectorAll('.bn-item').forEach(function(el){
     el.classList.toggle('on', el.dataset.nav === mode);
   });
+  updatePoolBadge();
 }
 function firstOpenHatimForCalendar(){
   for(let h=1; h<=state.hatimCount; h++){ if(!isArchived(h) && !isRemoved(h)) return h; }
@@ -1037,6 +1153,13 @@ modal.addEventListener('click', function(e){
     if(a === 'cal-ics'){ downloadIcs(+b.dataset.h); return; }
     if(a === 'cal-google-all'){ openGoogleCalAll(); return; }
     if(a === 'cal-ics-all'){ downloadIcsAll(); return; }
+    if(a === 'sz-go'){ goToCuz(+b.dataset.h, 0); return; }
+    if(a === 'sz-share'){ shareSezon(+b.dataset.sz); return; }
+    if(a === 'srch-go'){ goToCuz(+b.dataset.h, +b.dataset.cuz); return; }
+    if(a === 'bk-download'){ downloadBackup(); return; }
+    if(a === 'bk-pick'){ const fi = document.getElementById('bkFile'); if(fi) fi.click(); return; }
+    if(a === 'bk-restore'){ restoreAutoBackup(+b.dataset.i); return; }
+    if(a === 'fs-set'){ setFs(b.dataset.fs); showFontSize(); return; }
     if(a === 'pick-hatim'){
       userPicked = true;
       activeHatim = +b.dataset.h;
@@ -1207,6 +1330,10 @@ function showTransferPicker(){
   });
 }
 function transferCuzOwnership(fromIdx, toIdx){
+  if(staleGuard()) return;
+  let pre = 0;
+  for(let h=1; h<=state.hatimCount; h++){ for(let c=1;c<=30;c++){ if(state.overrides && state.overrides[h] && state.overrides[h][c] === fromIdx) pre++; } }
+  if(pre > 0) autoBackup('Cüzleri taşıma ('+pre+' cüz)');
   let count = 0;
   const updates = {};
   for(let h=1; h<=state.hatimCount; h++){
@@ -1256,6 +1383,8 @@ function showMergePicker(){
 function mergeSlotWithSpecial(si, mi){
   const slot = adminRows[si], man = adminRows[mi];
   if(!slot || !man || si === mi) return;
+  if(staleGuard()) return;
+  autoBackup('Özel kişiyle birleştirme');
   // overrides: özel kişiye elle atanmış cüzleri yeni slota taşı
   const updates = {}; let moved = 0;
   for(let h=1; h<=state.hatimCount; h++){
@@ -1270,7 +1399,7 @@ function mergeSlotWithSpecial(si, mi){
   slot.name = man.name;
   slot.placeholder = false; slot.volunteer = !!man.volunteer; slot.manuel = false; slot.active = true;
   man.active = false; man.manuel = false; man.volunteer = false;
-  saveAdminParticipants();
+  saveAdminParticipants(true);
   setTimeout(function(){
     showAdminPanel();
     setTimeout(function(){ uiAlert('✓ Birleştirildi', escAttr(slot.name)+' artık '+(si+1)+'. sırada. '+moved+' elle atanmış cüz taşındı.'); }, 50);
@@ -1291,7 +1420,9 @@ function showToPlacePicker(){
     okText:'Geri', hideCancel:true, onOk: showAdminPanel
   });
 }
-function saveAdminParticipants(){
+function saveAdminParticipants(skipBackup){
+  if(staleGuard()) return;
+  if(!skipBackup) autoBackup('Katılımcı listesi kaydı');
   syncAdminInputs();
   for(let h=1; h<=state.hatimCount; h++){
     if(countDone(h) === 30 && !(state.snapshots && state.snapshots[h]) && !isRemoved(h)){
@@ -1360,6 +1491,497 @@ function rowHTML(name, cuz, done, interactive, h){
     + '<span class="badge-okundu">✓ okundu</span></div>';
 }
 
+/* ======================================================================
+   V1.28 EKLERİ — TR saati notu, son tarih şeridi, boşta cüz bandı,
+   sezon özeti, hızlı ara, yedek, yazı boyutu, son bilinen veri
+   ====================================================================== */
+
+/* ---- Türkiye saati notu (cihaz TR saatinde değilse yerel karşılık) ---- */
+function localTimeNote(h){
+  const dl = hatimDeadlineDate(h);
+  if(-dl.getTimezoneOffset() === TR_OFFSET_H * 60) return '';
+  const hm = pad2(dl.getHours()) + ':' + pad2(dl.getMinutes());
+  const p = trParts(h);
+  const sameDay = dl.getDate() === p.d && dl.getMonth() === p.m;
+  return 'senin saatinle ' + (sameDay ? '' : GUN[dl.getDay()] + ' ') + hm;
+}
+
+/* ---- Son tarih şeridi (Cüzlerim üstü) ---- */
+function fmtSpan(ms){
+  const m = Math.max(0, Math.floor(ms / 60000));
+  const d = Math.floor(m / 1440), hh = Math.floor((m % 1440) / 60), mm = m % 60;
+  if(d >= 1) return d + ' gün' + (hh ? ' ' + hh + ' saat' : '');
+  if(hh >= 1) return hh + ' sa' + (mm ? ' ' + mm + ' dk' : '');
+  return Math.max(mm, 1) + ' dk';
+}
+function pendingForStrip(){
+  const me = myIdentity();
+  if(!me) return [];
+  return myAllCuz()
+    .filter(function(it){ return !it.done && !it.arch && !isOpenCuz(it.h, it.c); })
+    .map(function(it){ return { h:it.h, c:it.c, t:hatimDeadlineDate(it.h).getTime() }; })
+    .sort(function(a,b){ return a.t - b.t || a.c - b.c; });
+}
+function deadlineStripInner(){
+  const list = pendingForStrip();
+  if(!list.length) return { cls:'', html:'' };
+  const first = list[0];
+  const diff = first.t - Date.now();
+  if(diff > 72 * 3600000) return { cls:'', html:'' };
+  const extra = list.length - 1;
+  const what = first.h + '. hatim · ' + first.c + '. cüz' + (extra > 0 ? ' (+' + extra + ' cüz daha)' : '');
+  const ln = localTimeNote(first.h);
+  const when = hatimDate(first.h).split(' ')[0] + ' ' + DEADLINE_LABEL + ' TR' + (ln ? ' (' + ln + ')' : '');
+  let cls = '', ico = '🗓️', title = '', sub = '';
+  if(diff < 0){
+    cls = 'late'; ico = '⚠️'; title = 'Süre ' + fmtSpan(-diff) + ' önce doldu';
+    sub = what + ' · okuduysan hemen işaretle';
+  } else if(diff <= 24 * 3600000){
+    cls = 'urgent'; ico = '⏳'; title = 'Son ' + fmtSpan(diff) + ' kaldı';
+    sub = what + ' · ' + when;
+  } else {
+    title = fmtSpan(diff) + ' kaldı';
+    sub = what + ' · ' + when;
+  }
+  const html = '<span class="dl-ico">' + ico + '</span><div class="dl-txt">' + title + '<span class="dl-sub">' + sub + '</span></div>'
+    + '<button class="dl-btn" data-action="strip-mark" data-h="' + first.h + '" data-cuz="' + first.c + '">İşaretle</button>';
+  return { cls:cls, html:html };
+}
+function deadlineStripHTML(){
+  const s = deadlineStripInner();
+  return '<div id="dlStrip" class="dl-strip' + (s.cls ? ' ' + s.cls : '') + '"' + (s.html ? '' : ' hidden') + '>' + s.html + '</div>';
+}
+function refreshDeadlineStrip(){
+  const el = document.getElementById('dlStrip');
+  if(!el) return;
+  const s = deadlineStripInner();
+  el.className = 'dl-strip' + (s.cls ? ' ' + s.cls : '');
+  el.innerHTML = s.html;
+  el.hidden = !s.html;
+}
+setInterval(refreshDeadlineStrip, 30000);
+
+/* ---- Boşta cüz bandı (gönüllüler) + Havuz rozeti ---- */
+function openPoolForMe(){
+  const me = myIdentity();
+  if(!me || !isVolunteer(me.idx) || isInactive(me.idx)) return [];
+  const out = [];
+  for(let h = 1; h <= state.hatimCount; h++){
+    if(isArchived(h) || isRemoved(h)) continue;
+    openCuzList(h).forEach(function(c){
+      const r = openRec(h, c) || {};
+      if(r.by === me.name || r.idx === me.idx) return;
+      out.push({ h:h, c:c });
+    });
+  }
+  return out;
+}
+function poolBannerHTML(){
+  const l = openPoolForMe();
+  if(!l.length) return '';
+  return '<div class="dl-strip pool"><span class="dl-ico">🙋</span><div class="dl-txt">' + l.length + ' cüz boşta'
+    + '<span class="dl-sub">Müsaitsen birini üstlenebilirsin</span></div>'
+    + '<button class="dl-btn" data-action="open-pool">Havuza bak</button></div>';
+}
+function updatePoolBadge(){
+  if(!bottomNav) return;
+  const hv = bottomNav.querySelector('[data-nav="havuz"]');
+  if(!hv) return;
+  let b = hv.querySelector('.bn-badge');
+  const n = openPoolForMe().length;
+  if(n > 0){
+    if(!b){ b = document.createElement('span'); b.className = 'bn-badge'; hv.appendChild(b); }
+    b.textContent = n > 9 ? '9+' : String(n);
+  } else if(b){ b.remove(); }
+}
+
+/* ---- Sezon özeti ---- */
+function sezonStats(sz){
+  const start = (sz - 1) * 30 + 1, end = sz * 30;
+  const cells = [];
+  let done = 0, cuz = 0;
+  for(let h = start; h <= end; h++){
+    let st, read = 0;
+    if(h > state.hatimCount) st = 'future';
+    else if(isRemoved(h)) st = 'removed';
+    else {
+      read = countDone(h); cuz += read;
+      st = read === 30 ? 'done' : (read > 0 ? 'part' : 'new');
+      if(read === 30) done++;
+    }
+    cells.push({ h:h, st:st, read:read });
+  }
+  return { sz:sz, start:start, end:end, cells:cells, done:done, cuz:cuz, complete: done === 30 };
+}
+function sezonDoneBlock(h){
+  const sz = sezonNo(h);
+  const s = sezonStats(sz);
+  if(!s.complete) return '';
+  return '<div class="celebrate" style="margin-top:12px;">🌟 <b>' + sz + '. Sezon tamamlandı</b> — ' + s.start + '–' + s.end + '. hatimler hatmedildi.</div>';
+}
+function sezonOzetHTML(){
+  const cur = sezonNo(Math.max(1, state.hatimCount));
+  let out = '<div class="sz-legend"><span><i class="sz-dot st-done"></i> tamamlandı</span><span><i class="sz-dot st-part"></i> devam ediyor</span><span><i class="sz-dot st-new"></i> başlamadı</span></div>';
+  for(let sz = cur; sz >= 1; sz--){
+    const s = sezonStats(sz);
+    const pct = Math.round(s.done / 30 * 100);
+    let cells = '';
+    s.cells.forEach(function(c){
+      const can = (c.st !== 'future' && c.st !== 'removed');
+      const style = c.st === 'part' ? ' style="--p:' + Math.round(c.read / 30 * 100) + '%"' : '';
+      cells += '<button class="sz-cell st-' + c.st + '"' + style + (can ? ' data-action="sz-go" data-h="' + c.h + '"' : ' disabled')
+        + ' title="' + c.h + '. hatim' + (c.st === 'done' ? ' · tamamlandı' : (c.read ? ' · ' + c.read + '/30' : '')) + '">' + c.h + '</button>';
+    });
+    out += '<div class="sz-card' + (sz === cur ? ' cur' : '') + '">'
+      + '<div class="sz-head"><span class="sz-title">' + sz + '. Sezon</span><span class="sz-range">' + s.start + '–' + s.end + '. hatim</span><span class="sz-pill">' + s.done + '/30</span></div>'
+      + '<div class="sz-bar"><i style="width:' + pct + '%"></i></div>'
+      + '<div class="sz-grid">' + cells + '</div>'
+      + '<div class="sz-meta">' + s.cuz + ' cüz okundu · ' + s.done + ' hatim tamam</div>'
+      + (s.complete ? '<div class="sz-done">🌟 Sezon tamamlandı — Allah kabul etsin</div>' : '')
+      + '<button class="btn wa sz-share" data-action="sz-share" data-sz="' + sz + '">📲 WhatsApp\'ta paylaş</button>'
+      + '</div>';
+  }
+  return out;
+}
+function showSezonOzet(){
+  uiConfirm({ wide:true, title:'🌙 Sezon Özeti', body:sezonOzetHTML(), okText:'Kapat', hideCancel:true });
+}
+function sezonShareText(sz){
+  const s = sezonStats(sz);
+  let t = (s.complete ? '🌟 ' + sz + '. SEZON TAMAMLANDI' : '🌙 ' + sz + '. SEZON DURUMU') + '\n';
+  t += 'Merhum HAFIZ HALİL KILIÇ (Hacıbabamız) ruhuna ithafen\n\n';
+  t += '📖 ' + s.start + '–' + s.end + '. hatimler\n';
+  t += '✅ Tamamlanan hatim: ' + s.done + '/30\n';
+  t += '📗 Okunan cüz: ' + s.cuz + '/900\n';
+  const live = s.cells.filter(function(c){ return c.st === 'part' || c.st === 'new'; })[0];
+  if(s.complete) t += '\nElhamdülillah, bu sezonda 30 hatim hatmedildi. Allah kabul etsin 🤲\n';
+  else if(live) t += '\n⏳ Devam eden: ' + live.h + '. hatim (' + live.read + '/30)\n';
+  t += '\n🔗 ' + location.href;
+  return t;
+}
+function shareSezon(sz){
+  window.open('https://wa.me/?text=' + encodeURIComponent(sezonShareText(sz)), '_blank');
+}
+
+/* ---- Arşiv: sezon grupları (katlanır) ---- */
+let archSzOpen = {};
+function newestArchivedSezon(){
+  let m = 0;
+  state.archived.forEach(function(h){ m = Math.max(m, sezonNo(h)); });
+  return m;
+}
+function archSzIsOpen(sz){
+  return (archSzOpen[sz] === undefined) ? (sz === newestArchivedSezon()) : !!archSzOpen[sz];
+}
+
+/* ---- Bir cüze / hatime git ---- */
+function goToCuz(h, c){
+  closeModal();
+  if(!(h >= 1 && h <= state.hatimCount) || isRemoved(h)) return;
+  if(isArchived(h)){
+    archiveOpen = true; archSzOpen[sezonNo(h)] = true; expanded[h] = true;
+    render();
+    setTimeout(function(){
+      const el = document.querySelector('.archive');
+      if(el) el.scrollIntoView({ behavior:'smooth', block:'start' });
+    }, 60);
+    return;
+  }
+  userPicked = true;
+  activeHatim = h;
+  render();
+  window.scrollTo(0, 0);
+  if(c){
+    setTimeout(function(){
+      const el = document.querySelector('#hatim-' + h + ' .row[data-cuz="' + c + '"]');
+      if(!el) return;
+      el.scrollIntoView({ block:'center', behavior:'smooth' });
+      el.classList.add('flash');
+      setTimeout(function(){ el.classList.remove('flash'); }, 2600);
+    }, 90);
+  }
+}
+
+/* ---- Hızlı ara ---- */
+function foldTr(s){
+  return String(s == null ? '' : s).toLocaleLowerCase('tr-TR').replace(/̇/g, '')
+    .replace(/ı/g, 'i').replace(/ş/g, 's').replace(/ğ/g, 'g').replace(/ü/g, 'u').replace(/ö/g, 'o').replace(/ç/g, 'c')
+    .replace(/â/g, 'a').replace(/î/g, 'i').replace(/û/g, 'u');
+}
+function searchResults(q){
+  q = (q || '').trim();
+  const res = { hint:false, hatim:null, cuz:[] };
+  if(!q){ res.hint = true; return res; }
+  if(/^\d+$/.test(q)){
+    const n = +q;
+    if(n >= 1 && n <= state.hatimCount && !isRemoved(n)) res.hatim = n;
+    if(n >= 1 && n <= 30){
+      for(let h = state.hatimCount; h >= 1; h--){
+        if(isRemoved(h)) continue;
+        res.cuz.push({ h:h, c:n });
+      }
+    }
+  } else if(q.length >= 2){
+    const fq = foldTr(q);
+    for(let h = state.hatimCount; h >= 1; h--){
+      if(isRemoved(h)) continue;
+      for(let c = 1; c <= 30; c++){
+        if(foldTr(displayName(c, h)).indexOf(fq) !== -1) res.cuz.push({ h:h, c:c });
+      }
+    }
+  } else { res.hint = true; }
+  return res;
+}
+function srchRowHTML(it){
+  const done = isDone(it.h, it.c), open = isOpenCuz(it.h, it.c), arch = isArchived(it.h);
+  const nm = displayName(it.c, it.h);
+  const st = done ? '<span class="sr-st ok">✓ okundu</span>'
+           : (open ? '<span class="sr-st open">🙋 boşta</span>' : '<span class="sr-st wait">bekliyor</span>');
+  return '<button class="sr-row" data-action="srch-go" data-h="' + it.h + '" data-cuz="' + it.c + '">'
+    + '<span class="sr-main"><b>' + it.h + '. hatim · ' + it.c + '. cüz</b>' + (arch ? ' <i>(arşiv)</i>' : '')
+    + '<span class="sr-nm">' + escAttr(nm) + '</span></span>' + st + '</button>';
+}
+function runSearch(v){
+  const box = document.getElementById('srchRes');
+  if(!box) return;
+  const r = searchResults(v);
+  if(r.hint){ box.innerHTML = '<div class="prof-empty">İsim yaz ya da bir cüz / hatim numarası gir.</div>'; return; }
+  let html = '';
+  if(r.hatim){
+    html += '<button class="sr-row" data-action="srch-go" data-h="' + r.hatim + '" data-cuz="0"><span class="sr-main"><b>' + r.hatim + '. Hatim</b> <i>(' + sezonTag(r.hatim) + ')</i>'
+      + '<span class="sr-nm">' + countDone(r.hatim) + '/30 okundu · ' + hatimDate(r.hatim) + '</span></span><span class="sr-st wait">Aç ›</span></button>';
+  }
+  const list = r.cuz.slice().sort(function(a, b){
+    const da = isDone(a.h, a.c) ? 1 : 0, db = isDone(b.h, b.c) ? 1 : 0;
+    if(da !== db) return da - db;
+    return da ? (b.h - a.h || a.c - b.c) : (a.h - b.h || a.c - b.c);
+  });
+  const total = list.length;
+  list.slice(0, 60).forEach(function(it){ html += srchRowHTML(it); });
+  if(!html){ box.innerHTML = '<div class="prof-empty">Sonuç yok.</div>'; return; }
+  if(total) html = '<div class="sr-count">' + total + ' cüz bulundu' + (total > 60 ? ' · ilk 60 gösteriliyor' : '') + '</div>' + html;
+  box.innerHTML = html;
+}
+function showSearch(){
+  uiConfirm({
+    wide:true, title:'🔎 Hızlı Ara',
+    body:'<input id="srchQ" class="admin-input" type="search" placeholder="İsim (ör. Zakir) veya numara (ör. 12, 31)" autocomplete="off" oninput="runSearch(this.value)">'
+        + '<div class="srch-res" id="srchRes"><div class="prof-empty">İsim yaz ya da bir cüz / hatim numarası gir.</div></div>',
+    okText:'Kapat', hideCancel:true
+  });
+  setTimeout(function(){ const el = document.getElementById('srchQ'); if(el) el.focus(); }, 80);
+}
+
+/* ---- Yedek: indir / geri yükle / otomatik anlık yedek ---- */
+const AUTO_BK_KEY = 'hatim_autobk_v1';
+const BACKUP_CORE_KEYS = ['meta','done','readers','times','overrides','open','placeholder','volunteer','manuel','inactive','names','snapshots','archived','removed','pcount','rotSeeds','releases','claims','handoffs'];
+let _rawSnap = null;
+function stateToRaw(){
+  const r = {};
+  ['done','readers','times','meta','overrides','open','placeholder','volunteer','manuel','inactive','names','snapshots','rotSeeds','releases','claims','handoffs','photos','visits'].forEach(function(k){
+    if(state[k] && Object.keys(state[k]).length) r[k] = JSON.parse(JSON.stringify(state[k]));
+  });
+  r.pcount = state.pcount;
+  r.meta = r.meta || {};
+  r.meta.hatimCount = state.hatimCount;
+  r.archived = {}; state.archived.forEach(function(h){ r.archived[h] = true; });
+  r.removed = {}; state.removed.forEach(function(h){ r.removed[h] = true; });
+  return r;
+}
+function rawSnapshot(){
+  const raw = (useFirebase && _rawSnap) ? _rawSnap : stateToRaw();
+  try{ return JSON.parse(JSON.stringify(raw || {})); }catch(e){ return {}; }
+}
+function loadAutoBackups(){
+  try{ const l = JSON.parse(localStorage.getItem(AUTO_BK_KEY) || '[]'); return Array.isArray(l) ? l : []; }catch(e){ return []; }
+}
+function autoBackup(why){
+  try{
+    const raw = rawSnapshot();
+    const data = {};
+    BACKUP_CORE_KEYS.forEach(function(k){ if(raw[k] !== undefined && raw[k] !== null) data[k] = raw[k]; });
+    let list = loadAutoBackups();
+    list.unshift({ t:Date.now(), why:why, data:data });
+    list = list.slice(0, 5);
+    while(list.length){
+      try{ localStorage.setItem(AUTO_BK_KEY, JSON.stringify(list)); break; }
+      catch(e){ list.pop(); }
+    }
+  }catch(e){}
+}
+function rawStats(d){
+  let cuz = 0;
+  if(d && d.done && typeof d.done === 'object'){
+    Object.keys(d.done).forEach(function(h){
+      const o = d.done[h];
+      if(o && typeof o === 'object') Object.keys(o).forEach(function(c){ if(o[c]) cuz++; });
+    });
+  }
+  return { hatim: (d && d.meta && d.meta.hatimCount) || '?', cuz: cuz, people: (d && d.pcount) || 30 };
+}
+function backupFileName(){
+  const d = new Date();
+  return 'hatim-yedek-' + d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate()) + '-' + pad2(d.getHours()) + pad2(d.getMinutes()) + '.json';
+}
+function saveTextFile(name, text, mime){
+  try{
+    if(isIOSDevice() && window.File && navigator.canShare){
+      const file = new File([text], name, { type:mime });
+      if(navigator.canShare({ files:[file] })){ navigator.share({ files:[file], title:name }).catch(function(){}); return true; }
+    }
+  }catch(e){}
+  try{
+    const blob = new Blob([text], { type:mime });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url; a.download = name; document.body.appendChild(a); a.click();
+    setTimeout(function(){ URL.revokeObjectURL(url); a.remove(); }, 4000);
+    return true;
+  }catch(e){ return false; }
+}
+function downloadBackup(){
+  if(staleGuard()) return;
+  const payload = { app:'hatim-takip', version:APP_VERSION, exportedAt:new Date().toISOString(), data:rawSnapshot() };
+  const ok = saveTextFile(backupFileName(), JSON.stringify(payload), 'application/json');
+  if(!ok) uiAlert('İndirilemedi', 'Bu tarayıcı dosya indirmeyi engelledi. Başka bir tarayıcıyla dene.');
+}
+function showBackupPanel(){
+  const list = loadAutoBackups();
+  let rows = '';
+  list.forEach(function(b, i){
+    const s = rawStats(b.data);
+    rows += '<div class="bk-row"><div class="bk-main"><b>' + fmtTime(b.t) + '</b><span class="bk-why">' + escAttr(b.why || '') + '</span>'
+      + '<span class="bk-st">' + s.hatim + ' hatim · ' + s.cuz + ' cüz okundu</span></div>'
+      + '<button class="btn bk-btn" data-action="bk-restore" data-i="' + i + '">Geri yükle</button></div>';
+  });
+  if(!rows) rows = '<div class="prof-empty">Henüz anlık yedek yok. Birleştirme, taşıma, silme gibi riskli işlemlerden önce otomatik alınır.</div>';
+  uiConfirm({
+    wide:true, title:'💾 Yedek & Geri Yükle',
+    body:'<div class="admin-note">Yedek dosyası tüm verileri (cüzler, isimler, fotoğraflar, kayıtlar) içerir. Telefonuna veya bilgisayarına kaydet; sorun olursa buradan geri yükleyebilirsin. GitHub günlük yedeğini kurduysan, o dosya da buradan geri yüklenir.</div>'
+      + '<div class="bk-actions"><button class="btn admin-add" data-action="bk-download">⬇️ Yedeği indir</button>'
+      + '<button class="btn admin-add" data-action="bk-pick">⬆️ Dosyadan geri yükle</button></div>'
+      + '<input type="file" id="bkFile" accept=".json,application/json" style="display:none" onchange="onBackupFile(this)">'
+      + '<div class="bk-sub">Son anlık yedekler <span>(bu cihazda, en fazla 5)</span></div>' + rows,
+    okText:'Kapat', hideCancel:true
+  });
+}
+function onBackupFile(inp){
+  const f = inp.files && inp.files[0];
+  if(!f) return;
+  const rd = new FileReader();
+  rd.onload = function(){
+    let obj = null;
+    try{ obj = JSON.parse(String(rd.result)); }catch(e){}
+    inp.value = '';
+    let data = null, when = '';
+    if(obj && obj.app === 'hatim-takip' && obj.data && typeof obj.data === 'object'){ data = obj.data; when = obj.exportedAt || ''; }
+    else if(obj && typeof obj === 'object' && (obj.done || obj.meta)){ data = obj; }
+    if(!data){ uiAlert('Geçersiz dosya', 'Bu dosya bir Hatim Takip yedeği gibi görünmüyor.'); return; }
+    const s = rawStats(data);
+    uiConfirm({
+      title:'⚠️ Yedekten geri yükle', danger:true, okText:'Geri yükle', cancelText:'Vazgeç',
+      body:'<span class="hl">' + escAttr(f.name) + '</span>' + (when ? '<br>' + fmtTime(when) : '') + '<br><br>'
+          + 'Yedekte <b>' + s.hatim + ' hatim</b>, <b>' + s.cuz + ' okunmuş cüz</b>, <b>' + s.people + ' katılımcı</b> var.<br><br>'
+          + 'Bu işlem şu anki verilerin üzerine yazar; yedekten sonra yapılan işaretler geri alınır. Öncesinde otomatik bir anlık yedek alınır.',
+      onOk:function(){ restoreFromData(data, 'Dosyadan geri yüklemeden önce'); }
+    });
+  };
+  rd.readAsText(f);
+}
+function restoreFromData(data, why){
+  if(staleGuard()) return;
+  autoBackup(why);
+  if(useFirebase){
+    const u = {};
+    BACKUP_CORE_KEYS.forEach(function(k){ u[k] = (data[k] !== undefined) ? data[k] : null; });
+    ['photos','visits','broadcast'].forEach(function(k){ if(data[k] !== undefined) u[k] = data[k]; });
+    fbRoot().update(u).then(function(){ uiAlert('✓ Geri yüklendi', 'Veriler yedekten yüklendi.'); },
+      function(){ uiAlert('Yazılamadı', 'Geri yükleme başarısız oldu. Bağlantını kontrol edip tekrar dene.'); });
+  } else {
+    applySnap(data); save();
+    uiAlert('✓ Geri yüklendi', 'Veriler yedekten yüklendi.');
+  }
+}
+function restoreAutoBackup(i){
+  const b = loadAutoBackups()[i];
+  if(!b) return;
+  const s = rawStats(b.data);
+  uiConfirm({
+    title:'⚠️ Anlık yedeğe dön', danger:true, okText:'Geri yükle', cancelText:'Vazgeç',
+    body:'<span class="hl">' + fmtTime(b.t) + '</span><br><i>' + escAttr(b.why || '') + '</i><br><br>'
+        + 'Yedekte <b>' + s.hatim + ' hatim</b> ve <b>' + s.cuz + ' okunmuş cüz</b> var.<br><br>'
+        + 'Bu tarihten sonra <b>herkesin</b> yaptığı işaretler ve değişiklikler geri alınır. Emin misin?',
+    onOk:function(){ restoreFromData(b.data, 'Anlık yedeğe dönmeden önce'); }
+  });
+}
+
+/* ---- Yazı boyutu ---- */
+const FS_KEY = 'hatim_fs';
+const FS_LEVELS = { n:{ z:1, lbl:'Normal' }, l:{ z:1.15, lbl:'Büyük' }, xl:{ z:1.3, lbl:'Çok büyük' } };
+function getFs(){
+  try{ const v = localStorage.getItem(FS_KEY); if(v && FS_LEVELS[v]) return v; }catch(e){}
+  return 'n';
+}
+function applyFs(){ document.documentElement.style.setProperty('--zf', String(FS_LEVELS[getFs()].z)); }
+function setFs(k){
+  if(!FS_LEVELS[k]) return;
+  try{ localStorage.setItem(FS_KEY, k); }catch(e){}
+  applyFs();
+  render();
+}
+function showFontSize(){
+  const cur = getFs();
+  let b = '';
+  Object.keys(FS_LEVELS).forEach(function(k){
+    b += '<button class="pick-btn fs-opt' + (k === cur ? ' cur' : '') + '" data-action="fs-set" data-fs="' + k + '">'
+      + FS_LEVELS[k].lbl + (k === cur ? ' ✓' : '') + '<span class="fs-demo">Bismillah — 22. cüz okunmayı bekliyor</span></button>';
+  });
+  uiConfirm({
+    title:'🔠 Yazı boyutu',
+    body:'<div class="pick-list">' + b + '</div><div style="margin-top:10px;font-size:12px;color:var(--muted);">Seçimin bu cihazda saklanır.</div>',
+    okText:'Kapat', hideCancel:true
+  });
+}
+applyFs();
+
+/* ---- Son bilinen veri + bağlantı durumu ---- */
+const CACHE_KEY = 'hatim_cache_v1';
+let _fromCache = false, _gotLive = false, _connected = false, _everConnected = false, _cacheTimer = null;
+function loadCachedSnap(){
+  try{
+    const c = JSON.parse(localStorage.getItem(CACHE_KEY) || 'null');
+    if(c && c.v && typeof c.v === 'object' && (Date.now() - c.t) < 7 * 86400000) return c;
+  }catch(e){}
+  return null;
+}
+function cacheSnapshot(){
+  if(_cacheTimer) return;
+  _cacheTimer = setTimeout(function(){
+    _cacheTimer = null;
+    const val = _rawSnap;
+    if(!val || typeof val !== 'object') return;
+    try{
+      const v = {};
+      Object.keys(val).forEach(function(k){ if(k !== 'photos' && k !== 'visits') v[k] = val[k]; });
+      localStorage.setItem(CACHE_KEY, JSON.stringify({ t:Date.now(), v:v }));
+    }catch(e){}
+  }, 4000);
+}
+function refreshStatus(){
+  if(_gotLive) setStatus(_connected ? 'ok' : 'offline');
+  else if(_fromCache) setStatus(_connected ? 'connecting' : (_everConnected ? 'offline' : 'cache'));
+  else setStatus(_everConnected && !_connected ? 'offline' : 'connecting');
+}
+function staleGuard(){
+  if(!_fromCache) return false;
+  uiAlert('⏳ Veriler güncelleniyor', 'Güncel veriler henüz yüklenmedi. Birkaç saniye sonra tekrar dene.');
+  return true;
+}
+setTimeout(function(){
+  const s = document.querySelector('.skel');
+  if(s && !s.querySelector('.skel-note')) s.insertAdjacentHTML('beforeend', '<div class="skel-note">Bağlantı yavaş görünüyor… Veriler gelince otomatik yüklenecek.</div>');
+}, 9000);
+
 function sezonNo(h){ return Math.floor((h-1)/30)+1; }
 function sezonTag(h){ return sezonNo(h)+'. Sezon'; }
 
@@ -1373,7 +1995,7 @@ function sectionHTML(h){
     : "";
   return '<section class="hatim-section" id="hatim-'+h+'">'
     + '<div class="sec-head"><div class="sec-title">'+h+'. HATİM <span class="sezon-chip">'+sezonTag(h)+'</span></div>'
-    + '<div class="sec-right"><span class="sec-date">Son Tarih: <b>'+hatimDate(h)+'</b> · 18:00</span>'
+    + '<div class="sec-right"><span class="sec-date">Son Tarih: <b>'+hatimDate(h)+'</b> · '+DEADLINE_LABEL+' TR</span>'
     + '<button class="cal-btn" data-action="calendar" data-h="'+h+'" title="Takvime ekle">🗓️ Takvime ekle</button>'
     + (isAdmin ? '<button class="sec-del" data-action="del" data-h="'+h+'" title="Bu hatimi kaldır">✕</button>' : '')
     + '</div></div>'
@@ -1397,6 +2019,7 @@ function controlsHTML(){
   let h = '<div class="controls">';
   h += '<button class="btn whoami" data-action="whoami">👤 '+(me ? escAttr(me.name) : 'Kim?')+'</button>';
   h += '<button class="btn" data-action="notif">🔔 Bildirim</button>';
+  h += '<button class="btn" data-action="font-size">🔠 Yazı</button>';
   return h + '</div>';
 }
 
@@ -1404,23 +2027,33 @@ function archiveHTML(){
   if(state.archived.length === 0) return "";
   let inner = "";
   if(archiveOpen){
-    state.archived.slice().sort((a,b)=>a-b).forEach(h=>{
-      const show = !!expanded[h];
-      let detail = "";
-      if(show){
-        let rows = "";
-        for(let c=1;c<=30;c++){ rows += rowHTML(displayName(c,h), c, true, false, h); }
-        detail = '<div class="grid">'+rows+'</div>';
+    const groups = {};
+    state.archived.slice().sort((a,b)=>a-b).forEach(function(h){ (groups[sezonNo(h)] = groups[sezonNo(h)] || []).push(h); });
+    Object.keys(groups).map(Number).sort(function(a,b){ return b - a; }).forEach(function(sz){
+      const open = archSzIsOpen(sz);
+      let body = "";
+      if(open){
+        groups[sz].forEach(function(h){
+          const show = !!expanded[h];
+          let detail = "";
+          if(show){
+            let rows = "";
+            for(let c=1;c<=30;c++){ rows += rowHTML(displayName(c,h), c, true, false, h); }
+            detail = '<div class="grid">'+rows+'</div>';
+          }
+          body += '<div class="arch-item"><div class="arch-row">'
+            + '<span class="arch-title">'+h+'. Hatim · ✓ Tamamlandı</span>'
+            + '<span class="arch-date">'+hatimDate(h)+'</span>'
+            + '<div class="arch-actions">'
+            + '<button class="btn" data-action="arch-show" data-h="'+h+'">'+(show?'Gizle':'Detay')+'</button>'
+            + '<button class="btn pdf" data-action="printpdf" data-h="'+h+'">🖨️ PDF</button>'
+            + '<button class="btn" data-action="arch-restore" data-h="'+h+'">Geri al</button>'
+            + (isAdmin ? '<button class="btn" data-action="del" data-h="'+h+'">Sil</button>' : '')
+            + '</div></div>'+detail+'</div>';
+        });
       }
-      inner += '<div class="arch-item"><div class="arch-row">'
-        + '<span class="arch-title">'+h+'. Hatim · ✓ Tamamlandı</span>'
-        + '<span class="arch-date">'+hatimDate(h)+'</span>'
-        + '<div class="arch-actions">'
-        + '<button class="btn" data-action="arch-show" data-h="'+h+'">'+(show?'Gizle':'Detay')+'</button>'
-        + '<button class="btn pdf" data-action="printpdf" data-h="'+h+'">🖨️ PDF</button>'
-        + '<button class="btn" data-action="arch-restore" data-h="'+h+'">Geri al</button>'
-        + (isAdmin ? '<button class="btn" data-action="del" data-h="'+h+'">Sil</button>' : '')
-        + '</div></div>'+detail+'</div>';
+      inner += '<div class="arch-sz"><button class="arch-sz-head" data-action="arch-sz" data-sz="'+sz+'">'
+        + '<span>'+(open?'▾':'▸')+' '+sz+'. Sezon</span><span class="arch-sz-count">'+groups[sz].length+' hatim</span></button>'+body+'</div>';
     });
   }
   return '<div class="archive"><button class="arch-head" data-action="arch-toggle">'
@@ -1495,8 +2128,8 @@ function hatimsCompletedInMonth(year, month){
   for(let h=1; h<=state.hatimCount; h++){
     if(isRemoved(h)) continue;
     if(countDone(h) !== 30) continue;
-    const d = hatimDeadlineDate(h);
-    if(d.getFullYear() === year && d.getMonth() === month) out.push(h);
+    const tp = trParts(h);
+    if(tp.y === year && tp.m === month) out.push(h);
   }
   return out;
 }
@@ -1859,7 +2492,7 @@ function showCompletionModal(h){
     title:'🎉 '+h+'. Hatim Tamamlandı',
     body:'<div class="celebrate">Elhamdülillah, <b>'+h+'. hatim</b> hatmedildi.<br>'
         +'Merhum <b>HAFIZ HALİL KILIÇ</b> (Hacıbabamız) ruhuna.<br><br>'
-        +'<span class="dua">🤲 Hatim duası Perşembe akşamı yapılacaktır.</span></div>',
+        +'<span class="dua">🤲 Hatim duası Perşembe akşamı yapılacaktır.</span></div>'+sezonDoneBlock(h),
     okText:'📲 WhatsApp\'ta duyur',
     cancelText:'Kapat',
     onOk:function(){ shareCompletion(h); }
@@ -1874,6 +2507,7 @@ function osNotify(h){
 }
 function shareCompletion(h){
   let t = '🎉 '+h+'. HATİM TAMAMLANDI ('+sezonTag(h)+')\n';
+  if(sezonStats(sezonNo(h)).complete) t += '🌟 '+sezonNo(h)+'. SEZON TAMAMLANDI\n';
   t += 'Merhum HAFIZ HALİL KILIÇ (Hacıbabamız) ruhuna hatmedildi.\n\n';
   t += '🤲 Hatim duası Perşembe akşamı yapılacaktır.\nKatılımlarınızı bekleriz.\n\n';
   t += '🔗 ' + location.href;
@@ -1955,7 +2589,7 @@ function checkUpcoming24h(){
     const cuzWord = st.pending > 1 ? 'cüzleriniz' : 'cüzünüz';
     try{
       new Notification('⏰ Süre yaklaşıyor — ' + h + '. Hatim', {
-        body: st.pendingCuz.join(', ') + '. ' + cuzWord + ' okunmayı bekliyor. Son tarih yarın 18:00.',
+        body: st.pendingCuz.join(', ') + '. ' + cuzWord + ' okunmayı bekliyor. Son tarih yarın ' + DEADLINE_LABEL + ' (TR saati).',
         tag: 'hatim-24h-' + h
       });
     }catch(e){}
@@ -2103,7 +2737,7 @@ function addToCalendar(h){
 
   uiConfirm({
     title:'🗓️ Takvime Ekle',
-    body:'<span class="hl">'+h+'. Hatim</span><br><span class="nm">Son Tarih: '+hatimDate(h)+' · 18:00</span><br><br>'
+    body:'<span class="hl">'+h+'. Hatim</span><br><span class="nm">Son Tarih: '+hatimDate(h)+' · '+DEADLINE_LABEL+' TR'+(localTimeNote(h)?' ('+localTimeNote(h)+')':'')+'</span><br><br>'
         +'<div class="cal-opts">'
         +'<a class="btn cal-g" href="'+gUrl+'" target="_blank" rel="noopener">📅 Google Takvim (yalnız bu hatim)</a>'
         +appleSingle
@@ -2255,7 +2889,7 @@ function downloadIcsAll(){
 
 function tabsHTML(actives){
   let currentLabel = 'Hatim seç';
-  if(activeHatim !== 'mine' && activeHatim != null){
+  if(typeof activeHatim === 'number'){
     const read = countDone(activeHatim);
     const done = read === 30;
     currentLabel = activeHatim + '. Hatim · ' + sezonNo(activeHatim) + '. Sezon · ' + (done ? 'tamamlandı (30/30)' : read + '/30');
@@ -2276,24 +2910,30 @@ function tabsHTML(actives){
 function showHatimPicker(){
   const actives = [];
   for(let h=1; h<=state.hatimCount; h++){ if(!isArchived(h) && !isRemoved(h)) actives.push(h); }
+  const groups = {};
+  actives.forEach(function(h){ (groups[sezonNo(h)] = groups[sezonNo(h)] || []).push(h); });
   let rows = '';
-  let lastSz = 0;
-  actives.forEach(function(h){
-    if(sezonNo(h) !== lastSz){ lastSz = sezonNo(h); rows += '<div class="sezon-head">'+lastSz+'. SEZON · '+((lastSz-1)*30+1)+'–'+(lastSz*30)+'. hatim</div>'; }
-    const read = countDone(h), done = read === 30, left = 30 - read, pct = Math.round(read/30*100);
-    const cur = h === activeHatim;
-    const openCount = openCuzList(h).length;
-    let badges = '';
-    if(done) badges += '<span class="ph-badge done">✓ Tamamlandı</span>';
-    if(openCount) badges += '<span class="ph-badge open">🙋 '+openCount+' boşta</span>';
-    if(cur) badges += '<span class="ph-badge cur">Şu an açık</span>';
-    rows += '<button class="pick-btn'+(cur?' cur':'')+(done?' done':'')+'" data-action="pick-hatim" data-h="'+h+'">'
-      + '<span class="ph-no">'+h+'. Hatim</span>'
-      + '<span class="ph-date">Son Tarih: '+hatimDate(h)+'</span>'
-      + '<span class="ph-bar"><span class="ph-fill" style="width:'+pct+'%"></span></span>'
-      + '<span class="ph-stats"><b>'+read+'</b> okundu · '+left+' kaldı · %'+pct+'</span>'
-      + (badges ? '<span class="ph-extra">'+badges+'</span>' : '')
-      + '</button>';
+  Object.keys(groups).map(Number).sort(function(a,b){ return a - b; }).forEach(function(sz){
+    let act = '', dn = '', dnCount = 0, dnHasCur = false;
+    groups[sz].forEach(function(h){
+      const read = countDone(h), done = read === 30, left = 30 - read, pct = Math.round(read/30*100);
+      const cur = h === activeHatim;
+      const openCount = openCuzList(h).length;
+      let badges = '';
+      if(done) badges += '<span class="ph-badge done">✓ Tamamlandı</span>';
+      if(openCount) badges += '<span class="ph-badge open">🙋 '+openCount+' boşta</span>';
+      if(cur) badges += '<span class="ph-badge cur">Şu an açık</span>';
+      const btn = '<button class="pick-btn'+(cur?' cur':'')+(done?' done':'')+'" data-action="pick-hatim" data-h="'+h+'">'
+        + '<span class="ph-no">'+h+'. Hatim</span>'
+        + '<span class="ph-date">Son Tarih: '+hatimDate(h)+'</span>'
+        + '<span class="ph-bar"><span class="ph-fill" style="width:'+pct+'%"></span></span>'
+        + '<span class="ph-stats"><b>'+read+'</b> okundu · '+left+' kaldı · %'+pct+'</span>'
+        + (badges ? '<span class="ph-extra">'+badges+'</span>' : '')
+        + '</button>';
+      if(done){ dn += btn; dnCount++; if(cur) dnHasCur = true; } else act += btn;
+    });
+    rows += '<div class="sezon-head">'+sz+'. SEZON · '+((sz-1)*30+1)+'–'+(sz*30)+'. hatim</div>' + act;
+    if(dnCount) rows += '<details class="pick-done"'+(dnHasCur?' open':'')+'><summary>✓ '+dnCount+' tamamlanan hatim</summary><div class="pick-subgrid">'+dn+'</div></details>';
   });
   if(!rows) rows = '<div class="prof-empty">Açık hatim yok.</div>';
   uiConfirm({
@@ -2372,9 +3012,22 @@ function daysLeftLabel(h){
   if(diffDays === 0) return 'bugün son gün';
   return Math.abs(diffDays) + ' gün geçti';
 }
+function dahaItemsHTML(items){
+  return items.map(function(it){
+    return '<button class="daha-item" data-action="'+it.action+'">'
+      + '<span class="daha-item-icon">'+it.icon+'</span>'
+      + '<span class="daha-item-txt"><span class="daha-item-lbl">'+it.label+'</span><span class="daha-item-sub">'+it.sub+'</span></span>'
+      + '<span class="daha-item-arrow">›</span></button>';
+  }).join('');
+}
 function dahaHTML(){
+  const pub = [
+    { icon:'🌙', label:'Sezon Özeti', sub:'Her 30 hatim = 1 sezon · ilerleme ve paylaşım', action:'sezon-ozet' },
+    { icon:'🔠', label:'Yazı Boyutu', sub:'Şu an: '+FS_LEVELS[getFs()].lbl, action:'font-size' },
+  ];
   if(!isAdmin){
     return '<section class="hatim-section daha-section">'
+      + '<div class="daha-list" style="margin-bottom:18px;">'+dahaItemsHTML(pub)+'</div>'
       + '<div class="daha-lock">'
       + '<div class="daha-lock-icon">🔒</div>'
       + '<div class="daha-lock-title">Yönetici Bölümü</div>'
@@ -2384,23 +3037,20 @@ function dahaHTML(){
   }
   const items = [
     { icon:'👥', label:'Katılımcılar / Admin Paneli', sub:'İsim ekle, gönüllü/özel kullanıcı yönetimi', action:'daha-participants' },
+    { icon:'🔎', label:'Hızlı Ara', sub:'İsim veya cüz/hatim numarasıyla bul', action:'search' },
     { icon:'🤝', label:'Gönüllü & Boşta Cüzler', sub:'Havuzdaki ve ekstra cüzleri yönet', action:'volcuz' },
     { icon:'📋', label:'Kayıt Defteri', sub:'Kim, ne zaman, hangi cüzü işaretledi', action:'showlog' },
     { icon:'👀', label:'Ziyaret Kayıtları', sub:'Kim uygulamayı en son ne zaman açtı', action:'showvisits' },
+    { icon:'💾', label:'Yedek & Geri Yükle', sub:'Verileri indir, yedekten geri yükle, anlık yedekler', action:'backup' },
     { icon:'🖨️', label:'Aylık Özet Bülteni', sub:'Yazdırılabilir/paylaşılabilir aile bülteni', action:'bulletin' },
     { icon:'📢', label:'Herkese Hatırlatma Gönder', sub:'Süre dolmadan uygulama içi duyuru + bildirim', action:'broadcast-send' },
   ];
-  const list = items.map(function(it){
-    return '<button class="daha-item" data-action="'+it.action+'">'
-      + '<span class="daha-item-icon">'+it.icon+'</span>'
-      + '<span class="daha-item-txt"><span class="daha-item-lbl">'+it.label+'</span><span class="daha-item-sub">'+it.sub+'</span></span>'
-      + '<span class="daha-item-arrow">›</span></button>';
-  }).join('');
   return '<section class="hatim-section daha-section">'
     + '<div class="daha-head"><div class="daha-avatar">🔓</div><div>'
     + '<div class="daha-title">Yönetici Menüsü</div><div class="daha-sub">Tüm yönetim araçları burada toplandı</div>'
     + '</div></div>'
-    + '<div class="daha-list">'+list+'</div>'
+    + '<div class="daha-list">'+dahaItemsHTML(items)+'</div>'
+    + '<div class="daha-list" style="margin-top:14px;">'+dahaItemsHTML(pub)+'</div>'
     + '<div class="daha-list" style="margin-top:14px;">'
     + '<button class="daha-item danger" data-action="reset"><span class="daha-item-icon">⚠️</span><span class="daha-item-txt"><span class="daha-item-lbl">Tümünü Sıfırla</span></span></button>'
     + '<button class="daha-item" data-action="admin-logout"><span class="daha-item-icon">🚪</span><span class="daha-item-txt"><span class="daha-item-lbl">Admin\'den Çık</span></span></button>'
@@ -2442,7 +3092,7 @@ function mineHTML(){
     heroHTML = '<div class="row hero-card"'+data+'>'
       + '<div class="hero-lbl">⏰ Sırada</div>'
       + '<div class="hero-cuz">'+hero.h+'. Hatim <span class="sezon-chip">'+sezonTag(hero.h)+'</span> · <span class="cuz-anim" id="heroCuzNum">'+hero.c+'</span>. Cüz'+(secN?' <span style="color:var(--sec);">۩'+(secN>=2?'2':'')+'</span>':'')+' '+heroExtra+'</div>'
-      + '<div class="hero-sub">Son tarih: '+hatimDate(hero.h)+' · 18:00 — '+daysLeftLabel(hero.h)+'</div>'
+      + '<div class="hero-sub">Son tarih: '+hatimDate(hero.h)+' · '+DEADLINE_LABEL+' TR'+(localTimeNote(hero.h)?' ('+localTimeNote(hero.h)+')':'')+' — '+daysLeftLabel(hero.h)+'</div>'
       + (interactive ? '<div class="hero-btn">Okundu olarak işaretle</div>' : '')
       + '</div>';
   } else {
@@ -2478,6 +3128,8 @@ function mineHTML(){
 
   return '<section class="hatim-section">'
     + head
+    + deadlineStripHTML()
+    + poolBannerHTML()
     + heroHTML
     + '<div class="tl-list">'+tl+'</div>'
     + doneSection
@@ -3004,6 +3656,7 @@ function showVolunteerCuz(){
 }
 
 function toggle(h,cuz){
+  if(staleGuard()) return;
   if(isOpenCuz(h, cuz)){
     const me = myIdentity();
     const rec = openRec(h, cuz);
@@ -3116,7 +3769,7 @@ function shareText(h){
   const read = readNums.length, left = unread.length, pct = Math.round(read/30*100);
   let t = "📖 " + h + ". HATİM DURUMU (" + sezonTag(h) + ")\n";
   t += "Merhum HAFIZ HALİL KILIÇ (Hacıbabamız) ruhuna ithafen\n";
-  t += "🗓️ Son tarih: " + hatimDate(h) + " 18:00\n\n";
+  t += "🗓️ Son tarih: " + hatimDate(h) + " " + DEADLINE_LABEL + " (Türkiye saati)\n\n";
   if(left === 0){
     t += "🎉 Tamamlandı! 30/30 cüz okundu. Allah kabul etsin.\n";
   } else {
@@ -3168,6 +3821,7 @@ function archiveHatim(h){
   }
 }
 function restoreHatim(h){
+  autoBackup('Arşivden geri alma · '+h+'. hatim');
   delete expanded[h];
   if(useFirebase){ fbPath('archived/'+h).remove(); fbPath('snapshots/'+h).remove(); }
   else { state.archived = state.archived.filter(x=>x!==h); if(state.snapshots) delete state.snapshots[h]; save(); render(); }
@@ -3180,6 +3834,8 @@ function removeHatim(h){
   });
 }
 function doRemoveHatim(h){
+  if(staleGuard()) return;
+  autoBackup('Hatim silme · '+h+'. hatim');
   delete expanded[h];
   if(useFirebase){
     const updates = {};
@@ -3258,8 +3914,12 @@ app.addEventListener('click', e=>{
     else if(a === 'reset'){
       uiConfirm({
         title:'Tümünü sıfırla', danger:true, okText:'Sil',
-        body:'<b>TÜM</b> hatimler, arşiv ve işaretler silinecek. Bu işlem geri alınamaz. Emin misiniz?',
+        body:'<b>TÜM</b> hatimler, arşiv ve işaretler silinecek. Önce <b>Daha → Yedek &amp; Geri Yükle</b> ile yedek indirmeni öneririm. Onaylamak için aşağıya <b>SIFIRLA</b> yaz.<br><br><input id="resetConfirm" class="admin-input" placeholder="SIFIRLA" autocomplete="off">',
         onOk:function(){
+          const rc = document.getElementById('resetConfirm');
+          if(!rc || rc.value.trim().toUpperCase() !== 'SIFIRLA'){ uiAlert('Sıfırlanmadı', 'Doğrulama metni eşleşmedi, hiçbir şey silinmedi.'); return; }
+          if(staleGuard()) return;
+          autoBackup('Tümünü sıfırla');
           expanded = {}; archiveOpen = false;
           if(useFirebase){ fbRoot().remove(); }
           else { state = {hatimCount:1, done:{}, archived:[], removed:[], names:{}, snapshots:{}, readers:{}, times:{}, meta:{}, open:{}, inactive:{}, placeholder:{}, volunteer:{}, manuel:{}, overrides:{}, pcount:30}; save(); render(); }
@@ -3270,6 +3930,13 @@ app.addEventListener('click', e=>{
     else if(a === 'arch-toggle'){ archiveOpen = !archiveOpen; render(); }
     else if(a === 'arch-show'){ expanded[h] = !expanded[h]; render(); }
     else if(a === 'arch-restore'){ restoreHatim(h); }
+    else if(a === 'arch-sz'){ const sz = +btn.dataset.sz; archSzOpen[sz] = !archSzIsOpen(sz); render(); }
+    else if(a === 'sezon-ozet'){ showSezonOzet(); }
+    else if(a === 'font-size'){ showFontSize(); }
+    else if(a === 'search'){ showSearch(); }
+    else if(a === 'backup'){ showBackupPanel(); }
+    else if(a === 'strip-mark'){ toggle(h, +btn.dataset.cuz); }
+    else if(a === 'open-pool'){ showVolunteerCuz(); }
     return;
   }
   const row = e.target.closest('.row');
@@ -3306,7 +3973,9 @@ if(useFirebase){
   try{
     firebase.initializeApp(firebaseConfig);
     db = firebase.database();
-    db.ref('.info/connected').on('value', s=>{ setStatus(s.val() ? 'ok' : 'offline'); });
+    db.ref('.info/connected').on('value', s=>{ _connected = !!s.val(); if(_connected) _everConnected = true; refreshStatus(); });
+    const _cached = loadCachedSnap();
+    if(_cached){ _fromCache = true; try{ applySnap(_cached.v, true); }catch(e){ _fromCache = false; } refreshStatus(); }
     fbRoot().on('value', snap=>{ applySnap(snap.val()); maybePromptIdentity(); checkUpcoming24h(); });
   }catch(err){
     state = load(); setStatus('local'); render(); maybePromptIdentity();
