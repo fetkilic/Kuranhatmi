@@ -873,20 +873,14 @@
   ],
   [
    null,
-   null,
    true,
    true,
-   true,
-   null,
-   null,
-   null,
-   null,
    true,
    true,
    null,
    true,
    null,
-   true,
+   null,
    true,
    true,
    true,
@@ -894,13 +888,19 @@
    null,
    true,
    true,
+   true,
+   true,
+   true,
+   null,
+   true,
+   true,
    null,
    null,
    null,
    null,
    true,
    true,
-   null,
+   true,
    true
   ],
   {
@@ -3888,7 +3888,12 @@
   ],
   "26": [
    null,
-   null,
+   {
+    "by": "RUKİYE ZENGÜL",
+    "dev": "Android · Chrome (K)",
+    "t": 1797246527391,
+    "ver": "1.28.1"
+   },
    {
     "by": "",
     "dev": "iPhone · Safari",
@@ -3908,7 +3913,12 @@
     "ver": "1.27.0"
    },
    null,
-   null,
+   {
+    "by": "ASİYE KILIÇ",
+    "dev": "Android · Chrome (K)",
+    "t": 1797274194504,
+    "ver": "1.28.1"
+   },
    null,
    null,
    {
@@ -3923,7 +3933,12 @@
     "t": 1797171130220,
     "ver": "1.27.0"
    },
-   null,
+   {
+    "by": "ELMAS KILIÇ",
+    "dev": "Android · Chrome (K)",
+    "t": 1797177048287,
+    "ver": "1.28.1"
+   },
    {
     "by": "FETULLAH KILIÇ",
     "dev": "iPhone · Safari",
@@ -3990,7 +4005,12 @@
     "t": 1794918362833,
     "ver": "1.24.0"
    },
-   null,
+   {
+    "by": "HAFIZ HÜSEYİN KILIÇ",
+    "dev": "iPhone · Safari",
+    "t": 1797242563266,
+    "ver": "1.28.1"
+   },
    {
     "by": "GÜLFİKAR KAYA",
     "dev": "Android · Chrome (K)",
@@ -6752,17 +6772,17 @@
   ],
   [
    null,
-   null,
+   "RUKİYE ZENGÜL",
    "NİGAR ÇAKIR",
    "ZAKİR ÇAKIR",
    "EMİNE KILIÇ",
    null,
-   null,
+   "ASİYE KILIÇ",
    null,
    null,
    "SAFURA TOK",
    "FAHREDDİN KILIÇ",
-   null,
+   "ELMAS KILIÇ",
    "FETULLAH KILIÇ",
    null,
    "HASAN KILIÇ",
@@ -6779,7 +6799,7 @@
    null,
    "BÜNYAMİN KILIÇ",
    "MERYEM KILIÇ",
-   null,
+   "HAFIZ HÜSEYİN KILIÇ",
    "GÜLFİKAR KAYA"
   ],
   {
@@ -8785,17 +8805,17 @@
   ],
   [
    null,
-   null,
+   1797246527391,
    1785002873036,
    1795626912096,
    1796921433729,
    null,
-   null,
+   1797274194504,
    null,
    null,
    1788546716983,
    1797171130220,
-   null,
+   1797177048287,
    1783967636608,
    null,
    1784553538318,
@@ -8812,7 +8832,7 @@
    null,
    1797174216162,
    1794918362833,
-   null,
+   1797242563266,
    1796319068853
   ],
   {
