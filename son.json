@@ -885,19 +885,20 @@
    true,
    true,
    true,
-   null,
    true,
    true,
    true,
    true,
    true,
-   null,
    true,
    true,
-   null,
-   null,
-   null,
-   null,
+   true,
+   true,
+   true,
+   true,
+   true,
+   true,
+   true,
    true,
    true,
    true,
@@ -3945,7 +3946,12 @@
     "t": 1783967636608,
     "ver": "1.4.2"
    },
-   null,
+   {
+    "by": "ABDURRAHMAN KILIÇ",
+    "dev": "Android · Chrome (K)",
+    "t": 1797348218648,
+    "ver": "1.28.1"
+   },
    {
     "by": "HASAN KILIÇ",
     "dev": "Android · Chrome (K)",
@@ -3976,7 +3982,12 @@
     "t": 1784819944075,
     "ver": "1.5.10"
    },
-   null,
+   {
+    "by": "LÜTFULLAH KILIÇ",
+    "dev": "iPhone · Safari",
+    "t": 1797356782449,
+    "ver": "1.28.1"
+   },
    {
     "by": "GÜLSENEM KILIÇ",
     "dev": "Android · Chrome (K)",
@@ -3989,10 +4000,30 @@
     "t": 1787685084025,
     "ver": "1.23.1"
    },
-   null,
-   null,
-   null,
-   null,
+   {
+    "by": "YUSUF KILIÇ",
+    "dev": "iPhone · Safari",
+    "t": 1797350279375,
+    "ver": "1.28.1"
+   },
+   {
+    "by": "",
+    "dev": "iPhone · Safari",
+    "t": 1797374219041,
+    "ver": "1.28.1"
+   },
+   {
+    "by": "ZELİHA ÖZDEMİR",
+    "dev": "iPhone · Safari",
+    "t": 1797369212052,
+    "ver": "1.28.1"
+   },
+   {
+    "by": "GÜLSÜM GÖZEK",
+    "dev": "iPhone · Safari",
+    "t": 1797357904415,
+    "ver": "1.28.1"
+   },
    {
     "by": "BÜNYAMİN KILIÇ",
     "dev": "Android · Chrome (K)",
@@ -4016,6 +4047,12 @@
     "dev": "Android · Chrome (K)",
     "t": 1796319068853,
     "ver": "1.24.0"
+   },
+   {
+    "by": "ZEYNEP KILIÇ ÇABUK",
+    "dev": "iPhone · Safari",
+    "t": 1797327467950,
+    "ver": "1.28.1"
    }
   ],
   "27": {
@@ -5760,7 +5797,7 @@
     "ver": "1.14.0"
    }
   ],
-  "hatimCount": 60
+  "hatimCount": 150
  },
  "names": {
   "25": "RABİYA ÇAKIR",
@@ -6784,23 +6821,24 @@
    "FAHREDDİN KILIÇ",
    "ELMAS KILIÇ",
    "FETULLAH KILIÇ",
-   null,
+   "ABDURRAHMAN KILIÇ",
    "HASAN KILIÇ",
    "FATMA KILIÇ",
    "AYŞE KILIÇ",
    "SEVDA DIŞIKITLI",
    "GÜLSEN DEMİRDAŞ",
-   null,
+   "LÜTFULLAH KILIÇ",
    "GÜLSENEM KILIÇ",
    "GÜLSEN DEMİRDAŞ",
-   null,
-   null,
-   null,
-   null,
+   "YUSUF KILIÇ",
+   "ZEYNEP KILIÇ",
+   "ZELİHA ÖZDEMİR",
+   "GÜLSÜM GÖZEK",
    "BÜNYAMİN KILIÇ",
    "MERYEM KILIÇ",
    "HAFIZ HÜSEYİN KILIÇ",
-   "GÜLFİKAR KAYA"
+   "GÜLFİKAR KAYA",
+   "ZEYNEP KILIÇ ÇABUK"
   ],
   {
    "10": "SAFURA TOK",
@@ -7021,7 +7059,11 @@
  "rotSeeds": [
   null,
   12,
-  2
+  2,
+  3,
+  20,
+  8,
+  12
  ],
  "snapshots": [
   null,
@@ -8817,23 +8859,24 @@
    1797171130220,
    1797177048287,
    1783967636608,
-   null,
+   1797348218648,
    1784553538318,
    1790522484710,
    1784916195117,
    1796932511979,
    1784819944075,
-   null,
+   1797356782449,
    1785005777419,
    1787685084025,
-   null,
-   null,
-   null,
-   null,
+   1797350279375,
+   1797374219041,
+   1797369212052,
+   1797357904415,
    1797174216162,
    1794918362833,
    1797242563266,
-   1796319068853
+   1796319068853,
+   1797327467950
   ],
   {
    "10": 1788808534024,
