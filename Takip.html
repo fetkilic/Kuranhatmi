@@ -392,6 +392,8 @@
   .btn.wa-rem:hover{background:#0e4a37;}
   .btn.wa-start{background:#2a2013;border-color:#5a4a26;color:#f0e2b8;}
   .btn.wa-start:hover{background:#33270f;}
+  .btn.img-share{display:block;width:100%;margin-top:8px;background:#2a2013;border-color:#5a4a26;color:#f0e2b8;}
+  .btn.img-share:hover{background:#33270f;}
   .share-row{display:flex;gap:8px;margin-top:14px;}
   .mini .share-row .btn{flex:1 1 0;min-width:0;width:auto;margin-top:0;padding:11px 10px;text-align:center;}
   .rem-list{display:flex;flex-direction:column;gap:6px;max-height:42vh;overflow-y:auto;padding-right:4px;margin-bottom:14px;}
@@ -637,7 +639,7 @@
   <div id="app"><div class="skel" aria-hidden="true"><div class="skel-bar"></div><div class="skel-card"></div><div class="skel-card"></div><div class="skel-card"></div></div></div>
 
   <footer>Bir cüzü "okundu" işaretlemek için karta dokunun. Her yeni hatimde okuyucuların cüzü bir ileri kayar. Firebase bağlıyken işaretlemeler tüm aileyle gerçek zamanlı paylaşılır.</footer>
-  <div class="app-version">V1.29.0</div>
+  <div class="app-version">V1.30.0</div>
 </div>
 
 <input type="file" id="photoInput" accept="image/*" style="display:none;" onchange="onPhotoSelected(this)">
@@ -679,7 +681,7 @@
 <script src="https://www.gstatic.com/firebasejs/12.15.0/firebase-database-compat.js"></script>
 <script>
 /* ---- Sürüm & otomatik güncelleme ---- */
-const APP_VERSION = '1.29.0';
+const APP_VERSION = '1.30.0';
 (function(){
   try{
     const vEl = document.querySelector('.app-version');
@@ -2056,6 +2058,7 @@ function sectionHTML(h){
     + '<button class="btn wa-start" data-action="sharestart" data-h="'+h+'">🌙 Başlangıç mesajı</button>'
     + '<button class="btn wa" data-action="share" data-h="'+h+'">📲 WhatsApp\'ta paylaş</button>'
     + '</div>'
+    + (read < 30 ? '<button class="btn img-share" data-action="status-img" data-h="'+h+'">🖼️ Okumayanları görsel paylaş</button>' : '')
     + (openCuzList(h).length ? '<button class="btn open-ann" data-action="openann" data-h="'+h+'">🙋 Boşta cüz duyur ('+openCuzList(h).length+')</button>' : '')
     + (read === 30 ? '<button class="btn pdf" data-action="printpdf" data-h="'+h+'">🖨️ PDF Cetveli</button>' : '')
     + (isAdmin ? '<button class="btn wa-rem" data-action="remind" data-h="'+h+'">🔔 Okumayanlara hatırlat</button>' : '')
@@ -3840,6 +3843,277 @@ function shareText(h){
 function shareWhatsApp(h){
   window.open("https://wa.me/?text=" + encodeURIComponent(shareText(h)), "_blank");
 }
+/* ---- V1.30: Okumayanları görsel paylaş (WhatsApp) ----------------------------
+   Hatimin durum kartını (ilerleme + okunmayan cüzler ve isimleri) PNG olarak çizer,
+   önce önizleme gösterir, sonra paylaşım menüsünden (WhatsApp) gönderir.
+   Tarayıcıda canvas ile çizilir: internet ve dış kütüphane gerekmez. */
+const SC_SANS = '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif';
+const SC_SERIF = 'Georgia, "Times New Roman", serif';
+function scRR(ctx, x, y, w, h, r){
+  ctx.beginPath();
+  ctx.moveTo(x + r, y);
+  ctx.arcTo(x + w, y, x + w, y + h, r);
+  ctx.arcTo(x + w, y + h, x, y + h, r);
+  ctx.arcTo(x, y + h, x, y, r);
+  ctx.arcTo(x, y, x + w, y, r);
+  ctx.closePath();
+}
+function scWrap(ctx, text, maxW){
+  const words = String(text).split(/\s+/).filter(Boolean);
+  const lines = []; let cur = '';
+  words.forEach(function(w){
+    const t = cur ? cur + ' ' + w : w;
+    if(!cur || ctx.measureText(t).width <= maxW) cur = t; else { lines.push(cur); cur = w; }
+  });
+  if(cur) lines.push(cur);
+  return lines;
+}
+// metni verilen genişliğe/satır sayısına sığdırır (gerekirse yazıyı küçültür, en son "…" koyar)
+function scFit(ctx, text, maxW, maxLines, px0, pxMin, weight, family){
+  for(let px = px0; px >= pxMin; px -= 2){
+    ctx.font = weight + ' ' + px + 'px ' + family;
+    const lines = scWrap(ctx, text, maxW);
+    if(lines.length <= maxLines && lines.every(function(l){ return ctx.measureText(l).width <= maxW; })) return { px:px, lines:lines };
+  }
+  ctx.font = weight + ' ' + pxMin + 'px ' + family;
+  const lines = scWrap(ctx, text, maxW).slice(0, maxLines);
+  let last = lines.length ? lines[lines.length - 1] : '';
+  while(last.length > 1 && ctx.measureText(last + '…').width > maxW) last = last.slice(0, -1);
+  if(lines.length) lines[lines.length - 1] = last + '…';
+  return { px:pxMin, lines:lines };
+}
+function scRanges(nums){
+  const out = []; let i = 0;
+  while(i < nums.length){
+    let j = i;
+    while(j + 1 < nums.length && nums[j + 1] === nums[j] + 1) j++;
+    out.push(j > i ? nums[i] + '–' + nums[j] : String(nums[i]));
+    i = j + 1;
+  }
+  return out.join(', ');
+}
+function trNowText(){
+  const d = new Date(Date.now() + TR_OFFSET_H * 3600000);
+  return pad2(d.getUTCDate()) + '.' + pad2(d.getUTCMonth() + 1) + '.' + d.getUTCFullYear() + ' ' + pad2(d.getUTCHours()) + ':' + pad2(d.getUTCMinutes());
+}
+function statusCardData(h){
+  const cells = [];
+  let read = 0;
+  for(let c = 1; c <= 30; c++){
+    const done = isDone(h, c);
+    if(done) read++;
+    const open = !done && isOpenCuz(h, c);
+    cells.push({ c:c, done:done, open:open, name: open ? '' : String(displayName(c, h) || '') });
+  }
+  const g = glowClass(h);
+  return {
+    h:h, sezon:sezonTag(h), read:read, left:30 - read, pct:Math.round(read / 30 * 100), cells:cells,
+    level: g === 'glow-urgent' ? 'urgent' : g === 'glow-warn' ? 'warn' : '',
+    dateText:hatimDate(h), timeText:DEADLINE_LABEL + ' TR', leftText:daysLeftLabel(h),
+    stamp:trNowText(), url:(location.origin && location.origin !== 'null' ? location.origin : '') + location.pathname
+  };
+}
+function drawStatusCard(ctx, W, H, d, meta){
+  const FM = 26, CX = 82, CW = W - 2 * CX, MID = W / 2;
+  const accent = d.level === 'urgent' ? '#cf2a2a' : d.level === 'warn' ? '#e0700a' : '#b8860b';
+  const GREEN = '#2e9d62', INK = '#5c3420', TXT = '#5a4636', MUTED = '#8a7648';
+  ctx.textBaseline = 'alphabetic';
+  // zemin + çift çerçeve
+  ctx.fillStyle = '#efe6cf'; ctx.fillRect(0, 0, W, H);
+  scRR(ctx, FM, FM, W - 2 * FM, H - 2 * FM, 12); ctx.fillStyle = '#fffdf6'; ctx.fill();
+  ctx.lineWidth = 6; ctx.strokeStyle = '#b8860b'; ctx.stroke();
+  scRR(ctx, FM + 14, FM + 14, W - 2 * (FM + 14), H - 2 * (FM + 14), 8); ctx.lineWidth = 2; ctx.strokeStyle = '#cdb676'; ctx.stroke();
+
+  // başlık
+  let y = FM + 14 + 82;
+  ctx.textAlign = 'center';
+  ctx.fillStyle = INK; ctx.font = '800 68px ' + SC_SERIF;
+  ctx.fillText(d.h + '. HATİM DURUMU', MID, y, CW);
+  y += 42;
+  ctx.fillStyle = '#9a7b1e'; ctx.font = '800 28px ' + SC_SANS;
+  ctx.fillText(d.sezon.toLocaleUpperCase('tr-TR'), MID, y);
+  y += 26;
+  ctx.fillStyle = '#b8860b'; ctx.fillRect(MID - 80, y, 160, 4);
+  y += 46;
+  ctx.fillStyle = TXT; ctx.font = 'italic 27px ' + SC_SERIF;
+  ctx.fillText('Merhum Hâfız Halil Kılıç (Hacıbabamız) ruhuna ithafen', MID, y, CW);
+  y += 38;
+
+  // son tarih kutusu
+  const bh = 132;
+  scRR(ctx, CX, y, CW, bh, 18); ctx.fillStyle = '#f6efd9'; ctx.fill(); ctx.lineWidth = 2; ctx.strokeStyle = '#d8c9a0'; ctx.stroke();
+  ctx.textAlign = 'left'; ctx.fillStyle = MUTED; ctx.font = '700 22px ' + SC_SANS;
+  ctx.fillText('SON TARİH', CX + 28, y + 44);
+  const pillText = d.leftText.toLocaleUpperCase('tr-TR');
+  ctx.font = '800 24px ' + SC_SANS;
+  const pw = ctx.measureText(pillText).width + 44, ph = 46;
+  scRR(ctx, CX + CW - 24 - pw, y + 20, pw, ph, ph / 2);
+  ctx.fillStyle = d.level ? accent : '#efe3b8'; ctx.fill();
+  ctx.fillStyle = d.level ? '#ffffff' : '#7a5f12'; ctx.textAlign = 'center';
+  ctx.fillText(pillText, CX + CW - 24 - pw / 2, y + 20 + 32);
+  ctx.textAlign = 'left'; ctx.fillStyle = INK; ctx.font = '800 38px ' + SC_SANS;
+  ctx.fillText(d.dateText + ' · ' + d.timeText, CX + 28, y + 104, CW - 56);
+  y += bh + 66;
+
+  // ilerleme
+  ctx.fillStyle = GREEN; ctx.font = '800 50px ' + SC_SANS; ctx.textAlign = 'left';
+  ctx.fillText(d.read + ' / 30 okundu', CX, y);
+  ctx.fillStyle = INK; ctx.textAlign = 'right';
+  ctx.fillText('%' + d.pct, CX + CW, y);
+  y += 28;
+  const gap = 5, segW = (CW - 29 * gap) / 30, segH = 38;
+  meta.bar = { x:CX, y:y, segW:segW, gap:gap, h:segH };
+  for(let c = 1; c <= 30; c++){
+    const cell = d.cells[c - 1];
+    ctx.fillStyle = cell.done ? GREEN : (cell.open ? '#f0c85a' : accent);
+    scRR(ctx, CX + (c - 1) * (segW + gap), y, segW, segH, 6); ctx.fill();
+  }
+  y += segH + 30;
+  ctx.fillStyle = MUTED; ctx.font = '600 20px ' + SC_SANS;
+  ctx.textAlign = 'left'; ctx.fillText('1. cüz', CX, y);
+  ctx.textAlign = 'right'; ctx.fillText('30. cüz', CX + CW, y);
+  y += 56;
+
+  // okunmayan cüzler
+  meta.tiles = [];
+  if(d.left > 0){
+    ctx.textAlign = 'left'; ctx.fillStyle = accent; ctx.font = '800 34px ' + SC_SANS;
+    const title = 'OKUNMAYAN CÜZLER';
+    ctx.fillText(title, CX, y);
+    const tw0 = ctx.measureText(title).width;
+    const cnt = String(d.left);
+    ctx.font = '800 28px ' + SC_SANS;
+    const cw = Math.max(44, ctx.measureText(cnt).width + 26);
+    scRR(ctx, CX + tw0 + 18, y - 31, cw, 42, 21); ctx.fillStyle = accent; ctx.fill();
+    ctx.fillStyle = '#ffffff'; ctx.textAlign = 'center';
+    ctx.fillText(cnt, CX + tw0 + 18 + cw / 2, y - 1);
+    y += 20;
+    ctx.fillStyle = accent; ctx.fillRect(CX, y, CW, 3);
+    y += 28;
+
+    const colGap = 18, tw = (CW - colGap) / 2, th = 108, tg = 14, bs = 72;
+    const list = d.cells.filter(function(x){ return !x.done; });
+    list.forEach(function(cell, i){
+      const tx = CX + (i % 2) * (tw + colGap), ty = y + Math.floor(i / 2) * (th + tg);
+      const col = cell.open ? '#e0a82e' : accent;
+      scRR(ctx, tx, ty, tw, th, 16); ctx.fillStyle = cell.open ? '#fff7e0' : '#ffffff'; ctx.fill();
+      ctx.lineWidth = 3; ctx.strokeStyle = col;
+      if(cell.open) ctx.setLineDash([10, 7]);
+      ctx.stroke(); ctx.setLineDash([]);
+      scRR(ctx, tx + 16, ty + (th - bs) / 2, bs, bs, 14); ctx.fillStyle = col; ctx.fill();
+      ctx.fillStyle = '#ffffff'; ctx.textAlign = 'center';
+      ctx.font = '800 ' + (cell.c >= 10 ? 38 : 44) + 'px ' + SC_SANS;
+      ctx.fillText(String(cell.c), tx + 16 + bs / 2, ty + th / 2 + 14);
+      const nx = tx + 16 + bs + 16, nw = tx + tw - 14 - nx;
+      ctx.textAlign = 'left';
+      if(cell.open){
+        ctx.fillStyle = '#a86f00'; ctx.font = '800 32px ' + SC_SANS; ctx.fillText('BOŞTA', nx, ty + th / 2 - 2);
+        ctx.fillStyle = MUTED; ctx.font = '600 22px ' + SC_SANS; ctx.fillText('üstlenen aranıyor', nx, ty + th / 2 + 30, nw);
+      } else {
+        const f = scFit(ctx, cell.name.toLocaleUpperCase('tr-TR'), nw, 2, 34, 22, '800', SC_SANS);
+        const lh = Math.round(f.px * 1.18), total = lh * f.lines.length;
+        ctx.fillStyle = '#2a1e14'; ctx.font = '800 ' + f.px + 'px ' + SC_SANS;
+        f.lines.forEach(function(ln, k){ ctx.fillText(ln, nx, ty + th / 2 - total / 2 + f.px * 0.88 + k * lh); });
+      }
+      meta.tiles.push({ c:cell.c, x:tx, y:ty, w:tw, h:th, bx:tx + 16, by:ty + (th - bs) / 2, bs:bs, open:cell.open });
+    });
+    y += Math.ceil(list.length / 2) * (th + tg) + 38;
+  } else {
+    ctx.textAlign = 'center'; ctx.fillStyle = GREEN; ctx.font = '800 44px ' + SC_SERIF;
+    ctx.fillText('Tüm cüzler okundu', MID, y + 10);
+    y += 70;
+  }
+
+  // okunanlar
+  if(d.read > 0){
+    ctx.textAlign = 'left'; ctx.fillStyle = GREEN; ctx.font = '800 28px ' + SC_SANS;
+    ctx.fillText('OKUNAN CÜZLER (' + d.read + ')', CX, y);
+    y += 14;
+    ctx.fillStyle = TXT; ctx.font = '600 27px ' + SC_SANS;
+    const rl = scWrap(ctx, scRanges(d.cells.filter(function(x){ return x.done; }).map(function(x){ return x.c; })), CW);
+    rl.forEach(function(ln){ y += 38; ctx.fillText(ln, CX, y); });
+    y += 36;
+  }
+  ctx.fillStyle = '#d8c9a0'; ctx.fillRect(CX, y, CW, 2);
+  y += 52;
+
+  // alt bilgi
+  ctx.textAlign = 'center';
+  ctx.fillStyle = TXT; ctx.font = '600 25px ' + SC_SANS;
+  if(d.left > 0){
+    ctx.fillText('Müsait olduğunuzda okuyup işaretleyebilir misiniz?', MID, y, CW);
+    y += 38;
+  }
+  ctx.fillText('Hatim duası ' + d.dateText + ' akşamı yapılacaktır inşallah.', MID, y, CW);
+  y += 50;
+  ctx.fillStyle = '#9a7b1e'; ctx.font = '800 32px ' + SC_SERIF;
+  ctx.fillText('Allah razı olsun', MID, y);
+  y += 44;
+  ctx.fillStyle = MUTED; ctx.font = '500 20px ' + SC_SANS;
+  ctx.fillText(d.url.replace(/^https?:\/\//, ''), MID, y, CW);
+  y += 28;
+  ctx.fillText('Güncelleme: ' + d.stamp + ' (TR saati)', MID, y);
+  return y;
+}
+function renderStatusCard(h){
+  const W = 1080, d = statusCardData(h);
+  const probe = document.createElement('canvas'); probe.width = W; probe.height = 4600;
+  const yEnd = drawStatusCard(probe.getContext('2d'), W, 4600, d, {});
+  const H = Math.ceil(yEnd + 28 + 14 + 40);
+  const cv = document.createElement('canvas'); cv.width = W; cv.height = H;
+  const meta = { w:W, h:H, level:d.level, read:d.read, left:d.left };
+  drawStatusCard(cv.getContext('2d'), W, H, d, meta);
+  return { canvas:cv, meta:meta, data:d };
+}
+let _stImg = null;
+function canShareStatusFile(file){
+  try{ return !!(file && navigator.share && navigator.canShare && navigator.canShare({ files:[file] })); }catch(e){ return false; }
+}
+async function showStatusImage(h){
+  let r, blob = null;
+  try{
+    r = renderStatusCard(h);
+    blob = await new Promise(function(res){ r.canvas.toBlob(res, 'image/png'); });
+  }catch(e){ blob = null; }
+  if(!blob){ uiAlert('Görsel oluşturulamadı', 'Görsel hazırlanırken sorun oluştu. Tekrar dener misin?'); return; }
+  if(_stImg && _stImg.url){ try{ URL.revokeObjectURL(_stImg.url); }catch(e){} }
+  const fname = 'hatim-' + h + '-okumayanlar.png';
+  let file = null;
+  try{ file = new File([blob], fname, { type:'image/png' }); }catch(e){ file = null; }
+  _stImg = { h:h, fname:fname, blob:blob, file:file, url:URL.createObjectURL(blob), left:r.meta.left };
+  const canShare = canShareStatusFile(file);
+  uiConfirm({
+    wide:true,
+    title:'🖼️ ' + h + '. Hatim · okumayanlar',
+    body:'<img src="' + _stImg.url + '" alt="' + h + '. hatim durum kartı" style="display:block;max-width:100%;max-height:56vh;margin:0 auto 10px;border-radius:10px;border:1px solid var(--line);">'
+        + '<div class="admin-note" style="margin-bottom:0;">'
+        + (canShare ? 'Önizlemeyi kontrol edip <b>WhatsApp’ta paylaş</b>’a dokun; açılan menüden WhatsApp’ı ve grubu seç.'
+                    : 'Bu cihaz görseli doğrudan paylaşamıyor. <b>Görseli kaydet</b> ya da görsele uzun basıp kaydet; sonra WhatsApp’tan ekle.')
+        + '</div>',
+    okText: canShare ? '📲 WhatsApp’ta paylaş' : '💾 Görseli kaydet', cancelText:'Kapat',
+    onOk: doShareStatusImage
+  });
+}
+function doShareStatusImage(){
+  const s = _stImg; if(!s) return;
+  if(canShareStatusFile(s.file)){
+    const caption = '📖 ' + s.h + '. Hatim · ' + s.left + ' cüz okunmadı\n🗓️ Son tarih: ' + hatimDate(s.h) + ' ' + DEADLINE_LABEL + ' (TR)\n🔗 ' + location.href;
+    let p;
+    try{ p = navigator.share({ files:[s.file], title:s.h + '. Hatim durumu', text:caption }); }catch(e){ saveStatusImage(); return; }
+    if(p && p.catch) p.catch(function(err){ if(err && err.name === 'AbortError') return; saveStatusImage(); });
+    return;
+  }
+  saveStatusImage();
+}
+function saveStatusImage(){
+  const s = _stImg; if(!s) return;
+  try{
+    const a = document.createElement('a');
+    a.href = s.url; a.download = s.fname; document.body.appendChild(a); a.click();
+    setTimeout(function(){ a.remove(); }, 2000);
+  }catch(e){ uiAlert('Kaydedilemedi', 'Görsele uzun basıp kaydetmeyi dene.'); }
+}
+
 function startText(h){
   let t = "🌙 " + h + ". HATİM BAŞLADI (" + sezonTag(h) + ")\n";
   t += "Merhum HAFIZ HALİL KILIÇ (Hacıbabamız) ruhuna\n\n";
@@ -3982,6 +4256,7 @@ app.addEventListener('click', e=>{
     else if(a === 'del'){ removeHatim(h); }
     else if(a === 'share'){ shareWhatsApp(h); }
     else if(a === 'sharestart'){ shareStart(h); }
+    else if(a === 'status-img'){ showStatusImage(h); }
     else if(a === 'openann'){ openAnnounce(h); }
     else if(a === 'admin'){ openAdmin(); }
     else if(a === 'daha-login'){ dahaLogin(); }
