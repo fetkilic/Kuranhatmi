@@ -392,8 +392,6 @@
   .btn.wa-rem:hover{background:#0e4a37;}
   .btn.wa-start{background:#2a2013;border-color:#5a4a26;color:#f0e2b8;}
   .btn.wa-start:hover{background:#33270f;}
-  .btn.img-share{display:block;width:100%;margin-top:8px;background:#2a2013;border-color:#5a4a26;color:#f0e2b8;}
-  .btn.img-share:hover{background:#33270f;}
   .share-row{display:flex;gap:8px;margin-top:14px;}
   .mini .share-row .btn{flex:1 1 0;min-width:0;width:auto;margin-top:0;padding:11px 10px;text-align:center;}
   .rem-list{display:flex;flex-direction:column;gap:6px;max-height:42vh;overflow-y:auto;padding-right:4px;margin-bottom:14px;}
@@ -639,7 +637,7 @@
   <div id="app"><div class="skel" aria-hidden="true"><div class="skel-bar"></div><div class="skel-card"></div><div class="skel-card"></div><div class="skel-card"></div></div></div>
 
   <footer>Bir cüzü "okundu" işaretlemek için karta dokunun. Her yeni hatimde okuyucuların cüzü bir ileri kayar. Firebase bağlıyken işaretlemeler tüm aileyle gerçek zamanlı paylaşılır.</footer>
-  <div class="app-version">V1.30.0</div>
+  <div class="app-version">V1.31.0</div>
 </div>
 
 <input type="file" id="photoInput" accept="image/*" style="display:none;" onchange="onPhotoSelected(this)">
@@ -681,7 +679,7 @@
 <script src="https://www.gstatic.com/firebasejs/12.15.0/firebase-database-compat.js"></script>
 <script>
 /* ---- Sürüm & otomatik güncelleme ---- */
-const APP_VERSION = '1.30.0';
+const APP_VERSION = '1.31.0';
 (function(){
   try{
     const vEl = document.querySelector('.app-version');
@@ -1163,6 +1161,7 @@ modal.addEventListener('click', function(e){
   const b = e.target.closest('[data-action]');
   if(b){
     const a = b.dataset.action;
+    if(a === 'cap-ok'){ try{ localStorage.setItem('hatim_cap_ok', '1'); }catch(e){} closeModal(); return; }
     if(a === 'adm-toggle'){ syncAdminInputs(); const i = +b.dataset.ai; adminRows[i].active = !adminRows[i].active; showAdminPanel(); return; }
     if(a === 'adm-place'){ syncAdminInputs(); const i = +b.dataset.ai; adminRows[i].placeholder = !adminRows[i].placeholder; if(adminRows[i].placeholder) adminRows[i].volunteer = false; showAdminPanel(); return; }
     if(a === 'adm-vol'){ syncAdminInputs(); const i = +b.dataset.ai; adminRows[i].volunteer = !adminRows[i].volunteer; if(adminRows[i].volunteer) adminRows[i].placeholder = false; showAdminPanel(); return; }
@@ -2058,7 +2057,6 @@ function sectionHTML(h){
     + '<button class="btn wa-start" data-action="sharestart" data-h="'+h+'">🌙 Başlangıç mesajı</button>'
     + '<button class="btn wa" data-action="share" data-h="'+h+'">📲 WhatsApp\'ta paylaş</button>'
     + '</div>'
-    + (read < 30 ? '<button class="btn img-share" data-action="status-img" data-h="'+h+'">🖼️ Okumayanları görsel paylaş</button>' : '')
     + (openCuzList(h).length ? '<button class="btn open-ann" data-action="openann" data-h="'+h+'">🙋 Boşta cüz duyur ('+openCuzList(h).length+')</button>' : '')
     + (read === 30 ? '<button class="btn pdf" data-action="printpdf" data-h="'+h+'">🖨️ PDF Cetveli</button>' : '')
     + (isAdmin ? '<button class="btn wa-rem" data-action="remind" data-h="'+h+'">🔔 Okumayanlara hatırlat</button>' : '')
@@ -3840,13 +3838,16 @@ function shareText(h){
   t += "\n🔗 " + location.href;
   return t;
 }
-function shareWhatsApp(h){
+function shareWhatsAppText(h){
   window.open("https://wa.me/?text=" + encodeURIComponent(shareText(h)), "_blank");
 }
-/* ---- V1.30: Okumayanları görsel paylaş (WhatsApp) ----------------------------
-   Hatimin durum kartını (ilerleme + okunmayan cüzler ve isimleri) PNG olarak çizer,
-   önce önizleme gösterir, sonra paylaşım menüsünden (WhatsApp) gönderir.
-   Tarayıcıda canvas ile çizilir: internet ve dış kütüphane gerekmez. */
+function shareWhatsApp(h){
+  // görsel + altında metin; hiçbir şekilde çizilemezse eski metin paylaşımı
+  if(!shareStatusDirect(h)) shareWhatsAppText(h);
+}
+/* ---- V1.31: "WhatsApp'ta paylaş" = durum görseli + altında okumayanların metni ------
+   Hatimin durum kartını (ilerleme + okunmayan cüzler ve isimleri) canvas ile PNG olarak çizer;
+   paylaşım menüsüne görsel + açıklama metniyle verir. İnternet ve dış kütüphane gerekmez. */
 const SC_SANS = '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif';
 const SC_SERIF = 'Georgia, "Times New Roman", serif';
 function scRR(ctx, x, y, w, h, r){
@@ -3908,15 +3909,15 @@ function statusCardData(h){
   const g = glowClass(h);
   return {
     h:h, sezon:sezonTag(h), read:read, left:30 - read, pct:Math.round(read / 30 * 100), cells:cells,
-    level: g === 'glow-urgent' ? 'urgent' : g === 'glow-warn' ? 'warn' : '',
-    dateText:hatimDate(h), timeText:DEADLINE_LABEL + ' TR', leftText:daysLeftLabel(h),
+    level: read === 30 ? 'done' : (g === 'glow-urgent' ? 'urgent' : g === 'glow-warn' ? 'warn' : ''),
+    dateText:hatimDate(h), timeText:DEADLINE_LABEL + ' TR', leftText: read === 30 ? 'tamamlandı' : daysLeftLabel(h),
     stamp:trNowText(), url:(location.origin && location.origin !== 'null' ? location.origin : '') + location.pathname
   };
 }
 function drawStatusCard(ctx, W, H, d, meta){
   const FM = 26, CX = 82, CW = W - 2 * CX, MID = W / 2;
-  const accent = d.level === 'urgent' ? '#cf2a2a' : d.level === 'warn' ? '#e0700a' : '#b8860b';
   const GREEN = '#2e9d62', INK = '#5c3420', TXT = '#5a4636', MUTED = '#8a7648';
+  const accent = d.level === 'urgent' ? '#cf2a2a' : d.level === 'warn' ? '#e0700a' : d.level === 'done' ? GREEN : '#b8860b';
   ctx.textBaseline = 'alphabetic';
   // zemin + çift çerçeve
   ctx.fillStyle = '#efe6cf'; ctx.fillRect(0, 0, W, H);
@@ -3948,6 +3949,7 @@ function drawStatusCard(ctx, W, H, d, meta){
   ctx.font = '800 24px ' + SC_SANS;
   const pw = ctx.measureText(pillText).width + 44, ph = 46;
   scRR(ctx, CX + CW - 24 - pw, y + 20, pw, ph, ph / 2);
+  meta.pill = { x:CX + CW - 24 - pw, y:y + 20, w:pw, h:ph };
   ctx.fillStyle = d.level ? accent : '#efe3b8'; ctx.fill();
   ctx.fillStyle = d.level ? '#ffffff' : '#7a5f12'; ctx.textAlign = 'center';
   ctx.fillText(pillText, CX + CW - 24 - pw / 2, y + 20 + 32);
@@ -4025,7 +4027,7 @@ function drawStatusCard(ctx, W, H, d, meta){
   }
 
   // okunanlar
-  if(d.read > 0){
+  if(d.read > 0 && d.left > 0){
     ctx.textAlign = 'left'; ctx.fillStyle = GREEN; ctx.font = '800 28px ' + SC_SANS;
     ctx.fillText('OKUNAN CÜZLER (' + d.read + ')', CX, y);
     y += 14;
@@ -4047,7 +4049,7 @@ function drawStatusCard(ctx, W, H, d, meta){
   ctx.fillText('Hatim duası ' + d.dateText + ' akşamı yapılacaktır inşallah.', MID, y, CW);
   y += 50;
   ctx.fillStyle = '#9a7b1e'; ctx.font = '800 32px ' + SC_SERIF;
-  ctx.fillText('Allah razı olsun', MID, y);
+  ctx.fillText(d.left > 0 ? 'Allah razı olsun' : 'Allah kabul etsin', MID, y);
   y += 44;
   ctx.fillStyle = MUTED; ctx.font = '500 20px ' + SC_SANS;
   ctx.fillText(d.url.replace(/^https?:\/\//, ''), MID, y, CW);
@@ -4055,63 +4057,114 @@ function drawStatusCard(ctx, W, H, d, meta){
   ctx.fillText('Güncelleme: ' + d.stamp + ' (TR saati)', MID, y);
   return y;
 }
+let _scProbe = null;
 function renderStatusCard(h){
   const W = 1080, d = statusCardData(h);
-  const probe = document.createElement('canvas'); probe.width = W; probe.height = 4600;
-  const yEnd = drawStatusCard(probe.getContext('2d'), W, 4600, d, {});
+  if(!_scProbe){ _scProbe = document.createElement('canvas'); }
+  _scProbe.width = W; _scProbe.height = 4600;
+  const yEnd = drawStatusCard(_scProbe.getContext('2d'), W, 4600, d, {});
+  _scProbe.width = 0; _scProbe.height = 0;   // iOS'ta canvas belleğini hemen bırak
   const H = Math.ceil(yEnd + 28 + 14 + 40);
   const cv = document.createElement('canvas'); cv.width = W; cv.height = H;
   const meta = { w:W, h:H, level:d.level, read:d.read, left:d.left };
   drawStatusCard(cv.getContext('2d'), W, H, d, meta);
   return { canvas:cv, meta:meta, data:d };
 }
-let _stImg = null;
+function dataUrlToFile(url, name){
+  const bin = atob(url.slice(url.indexOf(',') + 1));
+  const u8 = new Uint8Array(bin.length);
+  for(let i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i);
+  return new File([u8], name, { type:'image/png' });
+}
 function canShareStatusFile(file){
   try{ return !!(file && navigator.share && navigator.canShare && navigator.canShare({ files:[file] })); }catch(e){ return false; }
 }
-async function showStatusImage(h){
-  let r, blob = null;
+// Görselin altına gelecek metin (WhatsApp başlığı): durum + okunmayan cüzler ve isimleri + bağlantı.
+// WhatsApp başlık sınırı (~1024 karakter) aşılmasın diye uzunsa kademeli kısaltılır.
+function statusCaption(h){
+  const unread = [];
+  for(let c = 1; c <= 30; c++){ if(!isDone(h, c)) unread.push(c); }
+  const left = unread.length, read = 30 - left, pct = Math.round(read / 30 * 100);
+  const head = '📖 ' + h + '. HATİM DURUMU (' + sezonTag(h) + ')\n';
+  const link = '\n🔗 ' + location.href;
+  if(left === 0) return head + '🎉 Tamamlandı! 30/30 cüz okundu. Allah kabul etsin.\n' + link;
+  const dl = '🗓️ Son tarih: ' + hatimDate(h) + ' ' + DEADLINE_LABEL + ' (Türkiye saati)\n';
+  const nm = function(c, long){ return isOpenCuz(h, c) ? (long ? 'BOŞTA (üstlenen aranıyor)' : 'BOŞTA') : String(displayName(c, h) || '—'); };
+  const stat = '\n✅ Okunan: ' + read + '/30 (%' + pct + ')\n⏳ Kalan: ' + left + ' cüz\n';
+  const lines = unread.map(function(c){ return '• ' + c + '. cüz — ' + nm(c, true); }).join('\n');
+  const readList = [];
+  for(let c = 1; c <= 30; c++){ if(isDone(h, c)) readList.push(c); }
+  // 1) tam metin
+  const t0 = head + 'Merhum HAFIZ HALİL KILIÇ (Hacıbabamız) ruhuna ithafen\n' + dl + stat
+           + (read > 0 ? '\n📗 Okunan cüzler: ' + readList.join(', ') + '\n' : '')
+           + '\n📌 Okunmayan cüzler:\n' + lines + '\n' + link;
+  if(t0.length <= 1000) return t0;
+  // 2) ithaf ve okunan listesi çıkar
+  const t1 = head + dl + stat + '\n📌 Okunmayan cüzler:\n' + lines + '\n' + link;
+  if(t1.length <= 1000) return t1;
+  // 3) sıkı satırlar
+  const t2 = head + dl + '\n📌 Okunmayan cüzler (' + left + '):\n' + unread.map(function(c){ return c + ' ' + nm(c, false); }).join('\n') + '\n' + link;
+  if(t2.length <= 1000) return t2;
+  // 4) yalnız numaralar (isimler görselde)
+  return head + dl + '\n📌 Okunmayan cüzler (' + left + '): ' + unread.join(', ') + '\n(isimler görselde)' + link;
+}
+let _stShare = null;
+// "📲 WhatsApp'ta paylaş": görseli çiz → paylaşım menüsüne görsel + metin ver. Hepsi dokunuşun
+// içinde eşzamanlı yapılır (iOS, paylaşım menüsünü ancak dokunuşla açılmasına izin verir).
+function shareStatusDirect(h){
+  let r, url, file = null;
+  const fname = 'hatim-' + h + '-durum.png';
   try{
     r = renderStatusCard(h);
-    blob = await new Promise(function(res){ r.canvas.toBlob(res, 'image/png'); });
-  }catch(e){ blob = null; }
-  if(!blob){ uiAlert('Görsel oluşturulamadı', 'Görsel hazırlanırken sorun oluştu. Tekrar dener misin?'); return; }
-  if(_stImg && _stImg.url){ try{ URL.revokeObjectURL(_stImg.url); }catch(e){} }
-  const fname = 'hatim-' + h + '-okumayanlar.png';
-  let file = null;
-  try{ file = new File([blob], fname, { type:'image/png' }); }catch(e){ file = null; }
-  _stImg = { h:h, fname:fname, blob:blob, file:file, url:URL.createObjectURL(blob), left:r.meta.left };
-  const canShare = canShareStatusFile(file);
+    url = r.canvas.toDataURL('image/png');
+    r.canvas.width = 0; r.canvas.height = 0;
+    try{ file = dataUrlToFile(url, fname); }catch(e){ file = null; }
+  }catch(e){ return false; }
+  const caption = statusCaption(h);
+  _stShare = { h:h, url:url, fname:fname, caption:caption };
+  if(canShareStatusFile(file)){
+    let p;
+    try{ p = navigator.share({ files:[file], title:h + '. Hatim durumu', text:caption }); }
+    catch(e){ showStatusFallback(); return true; }
+    if(p && p.then) p.then(statusSharedFollowUp, function(err){ if(err && err.name === 'AbortError') return; showStatusFallback(); });
+    return true;
+  }
+  showStatusFallback();
+  return true;
+}
+// Paylaşım menüsü yoksa / başarısız olduysa: önizleme + kaydet + metni WhatsApp'ta aç
+function showStatusFallback(){
+  const s = _stShare; if(!s) return;
   uiConfirm({
     wide:true,
-    title:'🖼️ ' + h + '. Hatim · okumayanlar',
-    body:'<img src="' + _stImg.url + '" alt="' + h + '. hatim durum kartı" style="display:block;max-width:100%;max-height:56vh;margin:0 auto 10px;border-radius:10px;border:1px solid var(--line);">'
-        + '<div class="admin-note" style="margin-bottom:0;">'
-        + (canShare ? 'Önizlemeyi kontrol edip <b>WhatsApp’ta paylaş</b>’a dokun; açılan menüden WhatsApp’ı ve grubu seç.'
-                    : 'Bu cihaz görseli doğrudan paylaşamıyor. <b>Görseli kaydet</b> ya da görsele uzun basıp kaydet; sonra WhatsApp’tan ekle.')
-        + '</div>',
-    okText: canShare ? '📲 WhatsApp’ta paylaş' : '💾 Görseli kaydet', cancelText:'Kapat',
-    onOk: doShareStatusImage
+    title:'🖼️ ' + s.h + '. Hatim · durum görseli',
+    body:'<img src="' + s.url + '" alt="' + s.h + '. hatim durum kartı" style="display:block;max-width:100%;max-height:48vh;margin:0 auto 10px;border-radius:10px;border:1px solid var(--line);">'
+        + '<div class="admin-note">Bu cihaz görseli doğrudan paylaşamadı. Görseli kaydedip WhatsApp’a ekleyebilirsin (görsele uzun basarak da kaydedebilirsin). Okumayanların metni aşağıdan WhatsApp’ta açılır.</div>'
+        + '<a class="btn wa" style="text-decoration:none;display:block;text-align:center;margin-top:4px" href="https://wa.me/?text=' + encodeURIComponent(s.caption) + '" target="_blank" rel="noopener">📲 Metni WhatsApp’ta aç</a>',
+    okText:'💾 Görseli kaydet', cancelText:'Kapat',
+    onOk: saveStatusImage
   });
 }
-function doShareStatusImage(){
-  const s = _stImg; if(!s) return;
-  if(canShareStatusFile(s.file)){
-    const caption = '📖 ' + s.h + '. Hatim · ' + s.left + ' cüz okunmadı\n🗓️ Son tarih: ' + hatimDate(s.h) + ' ' + DEADLINE_LABEL + ' (TR)\n🔗 ' + location.href;
-    let p;
-    try{ p = navigator.share({ files:[s.file], title:s.h + '. Hatim durumu', text:caption }); }catch(e){ saveStatusImage(); return; }
-    if(p && p.catch) p.catch(function(err){ if(err && err.name === 'AbortError') return; saveStatusImage(); });
-    return;
-  }
-  saveStatusImage();
-}
 function saveStatusImage(){
-  const s = _stImg; if(!s) return;
+  const s = _stShare; if(!s) return;
   try{
     const a = document.createElement('a');
     a.href = s.url; a.download = s.fname; document.body.appendChild(a); a.click();
     setTimeout(function(){ a.remove(); }, 2000);
   }catch(e){ uiAlert('Kaydedilemedi', 'Görsele uzun basıp kaydetmeyi dene.'); }
+}
+// iPhone'da WhatsApp görselle gelen metni bazen almıyor: paylaşım bitince sor, gerekirse metni ayrıca gönder
+function statusSharedFollowUp(){
+  const s = _stShare;
+  if(!s || !isIOSDevice()) return;
+  try{ if(localStorage.getItem('hatim_cap_ok') === '1') return; }catch(e){}
+  uiConfirm({
+    title:'💬 Metin görselle birlikte gitti mi?',
+    body:'iPhone’da WhatsApp, görselle gelen metni bazen almıyor. Görselin altında okumayanların metni görünmediyse metni ayrıca gönderebilirsin.'
+        + '<button class="btn" data-action="cap-ok" style="display:block;width:100%;margin-top:12px;">✓ Gitti — bir daha sorma</button>',
+    okText:'💬 Metni de gönder', cancelText:'Kapat',
+    onOk:function(){ window.open('https://wa.me/?text=' + encodeURIComponent(s.caption), '_blank'); }
+  });
 }
 
 function startText(h){
@@ -4256,7 +4309,6 @@ app.addEventListener('click', e=>{
     else if(a === 'del'){ removeHatim(h); }
     else if(a === 'share'){ shareWhatsApp(h); }
     else if(a === 'sharestart'){ shareStart(h); }
-    else if(a === 'status-img'){ showStatusImage(h); }
     else if(a === 'openann'){ openAnnounce(h); }
     else if(a === 'admin'){ openAdmin(); }
     else if(a === 'daha-login'){ dahaLogin(); }
