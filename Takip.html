@@ -294,6 +294,7 @@
   .hatim-picker-btn:disabled{opacity:.5;cursor:default;}
   .hatim-picker-btn .hp-arrow{color:var(--muted);font-size:13px;font-weight:700;}
   .picker-btn{flex:none;padding:11px 14px;white-space:nowrap;}
+  @media (max-width:380px){.picker-row .picker-btn{padding-left:10px;padding-right:10px;}}
   .picker-btn.active{border-color:#cc9a33;background:#241a10;color:#e6c877;box-shadow:0 0 0 1px #cc9a33 inset;}
   .empty{text-align:center;color:var(--muted);padding:46px 20px;font-size:15px;line-height:1.6;
     background:var(--card);border:1px solid var(--line);border-radius:14px;}
@@ -506,6 +507,25 @@
   .dl-strip .dl-btn{flex:none;background:rgba(255,255,255,.07);border:1px solid currentColor;color:inherit;
     font-weight:800;font-size:12.5px;padding:7px 12px;border-radius:9px;cursor:pointer;font-family:inherit;}
 
+  /* V1.29 — son tarih glow: okunmamış cüz · turuncu = 2 gün kala, kırmızı = son gün / süre doldu */
+  .row.glow-warn{--gc:251,146,60;}
+  .row.glow-urgent{--gc:239,68,68;}
+  .row.glow-warn,.row.glow-urgent{
+    border-color:rgb(var(--gc));
+    box-shadow:0 0 0 1px rgba(var(--gc),.50),0 0 14px 2px rgba(var(--gc),.38);}
+  .row.glow-warn::after,.row.glow-urgent::after{
+    content:'';position:absolute;top:0;right:0;bottom:0;left:0;border-radius:inherit;pointer-events:none;
+    box-shadow:inset 0 0 16px 2px rgba(var(--gc),.60);animation:glowBreath 2.6s ease-in-out infinite;}
+  .row.glow-urgent::after{animation-duration:1.5s;}
+  @keyframes glowBreath{0%,100%{opacity:.2;}50%{opacity:1;}}
+  .row.locked.glow-warn,.row.locked.glow-urgent{opacity:.85;}
+  .row.tl-item.glow-warn,.row.tl-item.glow-urgent{
+    border-top-color:transparent;border-radius:10px;padding-left:10px;padding-right:8px;box-shadow:none;
+    background:rgba(var(--gc),.07);}
+  .row.tl-item.glow-warn::after,.row.tl-item.glow-urgent::after{
+    box-shadow:inset 3px 0 0 rgb(var(--gc)),inset 0 0 14px rgba(var(--gc),.50);}
+  @media (prefers-reduced-motion:reduce){.row.glow-warn::after,.row.glow-urgent::after{animation:none;opacity:.7;}}
+
   /* alt menü Havuz rozeti */
   .bn-item{position:relative;}
   .bn-badge{position:absolute;top:3px;left:calc(50% + 5px);min-width:18px;height:18px;padding:0 4px;border-radius:999px;
@@ -617,7 +637,7 @@
   <div id="app"><div class="skel" aria-hidden="true"><div class="skel-bar"></div><div class="skel-card"></div><div class="skel-card"></div><div class="skel-card"></div></div></div>
 
   <footer>Bir cüzü "okundu" işaretlemek için karta dokunun. Her yeni hatimde okuyucuların cüzü bir ileri kayar. Firebase bağlıyken işaretlemeler tüm aileyle gerçek zamanlı paylaşılır.</footer>
-  <div class="app-version">V1.28.1</div>
+  <div class="app-version">V1.29.0</div>
 </div>
 
 <input type="file" id="photoInput" accept="image/*" style="display:none;" onchange="onPhotoSelected(this)">
@@ -659,7 +679,7 @@
 <script src="https://www.gstatic.com/firebasejs/12.15.0/firebase-database-compat.js"></script>
 <script>
 /* ---- Sürüm & otomatik güncelleme ---- */
-const APP_VERSION = '1.28.1';
+const APP_VERSION = '1.29.0';
 (function(){
   try{
     const vEl = document.querySelector('.app-version');
@@ -918,6 +938,33 @@ function trParts(h){
 function hatimDate(h){
   const p = trParts(h);
   return GUN[p.dow] + " " + String(p.d).padStart(2,'0') + "." + String(p.m+1).padStart(2,'0') + "." + p.y;
+}
+
+/* ---- V1.29: son tarih glow'u ------------------------------------------------
+   Okunmamış cüz: son tarihe 2 gün kala (Salı–Çarşamba) turuncu, son gün (Perşembe)
+   kırmızı. Süre dolduysa ve hâlâ okunmadıysa kırmızı kalır. Okundu işaretlenince
+   (ya da havuza bırakılınca) glow kalkar. Günler Türkiye takvimine göre sayılır. */
+function trDayNum(ms){ return Math.floor((ms + TR_OFFSET_H * 3600000) / 86400000); }
+function trDaysLeft(h){ return trDayNum(hatimDeadlineDate(h).getTime()) - trDayNum(Date.now()); }
+function glowClass(h){
+  if(hatimDeadlineDate(h).getTime() - Date.now() <= 0) return 'glow-urgent'; // süre doldu, hâlâ okunmadı
+  const d = trDaysLeft(h);
+  if(d <= 0) return 'glow-urgent';   // bugün son gün
+  if(d <= 2) return 'glow-warn';     // 2 gün kala · yarın son gün
+  return '';
+}
+function cuzGlow(h, c){
+  if(isDone(h, c) || isOpenCuz(h, c) || isArchived(h) || isRemoved(h)) return '';
+  return glowClass(h);
+}
+function refreshGlow(){
+  if(!app) return;
+  app.querySelectorAll('.row[data-h][data-cuz]').forEach(function(el){
+    if(el.classList.contains('slide-out') || el.dataset.marking) return;
+    const g = cuzGlow(+el.dataset.h, +el.dataset.cuz);
+    el.classList.toggle('glow-warn', g === 'glow-warn');
+    el.classList.toggle('glow-urgent', g === 'glow-urgent');
+  });
 }
 
 const firebaseConfig = {
@@ -1482,7 +1529,8 @@ function rowHTML(name, cuz, done, interactive, h){
       + '<span class="name open-nm">Üstlenmek için dokun</span>'
       + '<span class="open-badge">🙋 sahibi okuyamıyor</span></div>';
   }
-  return '<div class="row'+(done?' done':'')+(locked?' locked':'')+(extra?' extra':'')+(mine?' mine':'')+(sec?' secde':'')+'"'+data+'>'
+  const glow = interactive ? cuzGlow(h, cuz) : '';
+  return '<div class="row'+(done?' done':'')+(locked?' locked':'')+(extra?' extra':'')+(mine?' mine':'')+(sec?' secde':'')+(glow?' '+glow:'')+'"'+data+'>'
     + secMark + lockMark + reassign
     + '<span class="t-no">'+cuz+'</span>'
     + '<span class="t-lbl">'+lbl+'</span>'
@@ -1559,7 +1607,8 @@ function refreshDeadlineStrip(){
   el.innerHTML = s.html;
   el.hidden = !s.html;
 }
-setInterval(refreshDeadlineStrip, 30000);
+setInterval(function(){ refreshDeadlineStrip(); refreshGlow(); }, 30000);
+document.addEventListener('visibilitychange', function(){ if(!document.hidden){ refreshDeadlineStrip(); refreshGlow(); } });
 
 /* ---- Boşta cüz bandı (gönüllüler) + Havuz rozeti ---- */
 function openPoolForMe(){
@@ -2903,6 +2952,7 @@ function tabsHTML(actives){
     + '<button class="btn picker-btn'+(activeHatim==='mine'?' active':'')+'" data-action="minetab">👤 Cüzlerim</button>';
   if(isAdmin){
     t += '<button class="btn add picker-btn" data-action="add">＋ Yeni hatim</button>';
+    t += '<button class="btn add picker-btn" data-action="add-season" title="Tam sezon ekle (30 hatim)" aria-label="Tam sezon ekle">＋ Sezon</button>';
   }
   return t + '</div></div>';
 }
@@ -3006,11 +3056,11 @@ function myAllCuz(){
   return list;
 }
 function daysLeftLabel(h){
-  const diffDays = Math.ceil((hatimDeadlineDate(h).getTime() - Date.now()) / 86400000);
-  if(diffDays > 1) return diffDays + ' gün kaldı';
-  if(diffDays === 1) return 'yarın son gün';
-  if(diffDays === 0) return 'bugün son gün';
-  return Math.abs(diffDays) + ' gün geçti';
+  const d = trDaysLeft(h);
+  if(hatimDeadlineDate(h).getTime() - Date.now() <= 0) return d < 0 ? Math.abs(d) + ' gün geçti' : 'süre doldu';
+  if(d >= 2) return d + ' gün kaldı';
+  if(d === 1) return 'yarın son gün';
+  return 'bugün son gün';
 }
 function dahaItemsHTML(items){
   return items.map(function(it){
@@ -3089,7 +3139,8 @@ function mineHTML(){
     const secN = SECDE[hero.c];
     const heroExtra = isPlaceholder(assignedIndex(hero.c, hero.h))
       ? '<span class="badge-extra" title="Bir gönüllünün ekstra üstlendiği cüz">🤝</span>' : '';
-    heroHTML = '<div class="row hero-card"'+data+'>'
+    const heroGlow = interactive ? cuzGlow(hero.h, hero.c) : '';
+    heroHTML = '<div class="row hero-card'+(heroGlow?' '+heroGlow:'')+'"'+data+'>'
       + '<div class="hero-lbl">⏰ Sırada</div>'
       + '<div class="hero-cuz">'+hero.h+'. Hatim <span class="sezon-chip">'+sezonTag(hero.h)+'</span> · <span class="cuz-anim" id="heroCuzNum">'+hero.c+'</span>. Cüz'+(secN?' <span style="color:var(--sec);">۩'+(secN>=2?'2':'')+'</span>':'')+' '+heroExtra+'</div>'
       + '<div class="hero-sub">Son tarih: '+hatimDate(hero.h)+' · '+DEADLINE_LABEL+' TR'+(localTimeNote(hero.h)?' ('+localTimeNote(hero.h)+')':'')+' — '+daysLeftLabel(hero.h)+'</div>'
@@ -3113,7 +3164,8 @@ function mineHTML(){
       ? '<span class="badge-extra" title="Bir gönüllünün ekstra üstlendiği cüz">🤝</span>' : '';
     const st = it.done ? '<span class="tl-st">✓ okundu</span>'
              : (isOpenCuz(it.h, it.c) ? '<span class="tl-st wait" style="color:#fcd34d;">🙋 havuzda</span>' : '<span class="tl-st wait">bekliyor</span>');
-    return '<div class="row tl-item'+(it.done?' done':'')+'"'+data+'>'
+    const itGlow = interactive ? cuzGlow(it.h, it.c) : '';
+    return '<div class="row tl-item'+(it.done?' done':'')+(itGlow?' '+itGlow:'')+'"'+data+'>'
         + '<span class="tl-dot'+(it.done?' done':'')+'"></span>'
         + '<div class="tl-body"><div class="tl-h">'+it.h+'. Hatim <span class="sezon-chip sm">'+sezonTag(it.h)+'</span> · '+it.c+'. Cüz'+(secN?' <span style="color:var(--sec);">۩'+(secN>=2?'2':'')+'</span>':'')+' '+itExtra+'</div>'
         + '<div class="tl-d">'+hatimDate(it.h)+'</div></div>'
@@ -3715,6 +3767,9 @@ function toggle(h,cuz){
         + secNote
         + relBtn,
     onOk: function(){
+      if(willRead){
+        app.querySelectorAll('.row[data-h="'+h+'"][data-cuz="'+cuz+'"]').forEach(function(el){ el.classList.remove('glow-warn', 'glow-urgent'); el.dataset.marking = '1'; });
+      }
       function commitToggle(){
         const me = myIdentity();
         const ei = effectiveIndex(cuz, h);
@@ -3826,6 +3881,39 @@ function restoreHatim(h){
   if(useFirebase){ fbPath('archived/'+h).remove(); fbPath('snapshots/'+h).remove(); }
   else { state.archived = state.archived.filter(x=>x!==h); if(state.snapshots) delete state.snapshots[h]; save(); render(); }
 }
+/* ---- V1.29: Tam sezon ekle (yönetici) -------------------------------------------
+   Hatim sayısını bir sonraki sezon sınırına (30'un katı) tamamlar: 60 → 90, 65 → 90.
+   Sadece meta/hatimCount yükselir; atama/rotasyon (assignedIndex) ve sezon tohumu
+   (rotSeeds) üretimi olduğu gibi çalışır — tek tek eklemeyle birebir aynı sonuç. */
+function fullSeasonTarget(){ return (Math.floor(state.hatimCount / 30) + 1) * 30; }
+function addFullSeason(){
+  if(!isAdmin) return;
+  const start = state.hatimCount, to = fullSeasonTarget(), from = start + 1, n = to - start;
+  uiConfirm({
+    title:'🌙 Tam sezon ekle', okText:'✓ ' + n + ' hatim ekle', cancelText:'Vazgeç',
+    body:'<span class="hl">' + from + '.–' + to + '. hatim · ' + sezonNo(to) + '. Sezon</span><br><br>'
+       + '<b>' + n + ' hatim</b> tek seferde eklenecek (toplam ' + start + ' → ' + to + ').<br>'
+       + 'Son tarihler: ' + hatimDate(from) + ' … ' + hatimDate(to) + '<br><br>'
+       + 'Cüz dağıtımı mevcut kurala göre otomatik yapılır, değişmez.',
+    onOk:function(){ doAddFullSeason(start, to); }
+  });
+}
+function doAddFullSeason(start, to){
+  if(!isAdmin) return;
+  if(staleGuard()) return;
+  if(state.hatimCount !== start){
+    uiAlert('Hatim sayısı değişti', 'Bu arada hatim sayısı güncellendi (' + state.hatimCount + '). Lütfen “＋ Sezon”a tekrar dokun.');
+    return;
+  }
+  autoBackup('Tam sezon ekleme · ' + (start + 1) + '.–' + to + '. hatim');
+  userPicked = true;
+  activeHatim = start + 1;
+  window.scrollTo(0,0);
+  if(useFirebase){
+    const pr = fbPath('meta/hatimCount').set(to);
+    if(pr && pr.catch) pr.catch(function(){ uiAlert('Eklenemedi', 'Bağlantıyı kontrol edip tekrar dene.'); });
+  } else { state.hatimCount = to; save(); render(); }
+}
 function removeHatim(h){
   uiConfirm({
     title:'Hatimi kaldır', danger:true, okText:'Kaldır',
@@ -3887,6 +3975,7 @@ app.addEventListener('click', e=>{
       if(useFirebase){ fbPath('meta/hatimCount').set(state.hatimCount + 1); }
       else { state.hatimCount++; save(); render(); }
     }
+    else if(a === 'add-season'){ addFullSeason(); }
     else if(a === 'tab'){ userPicked = true; activeHatim = h; window.scrollTo(0,0); render(); checkMyCompletion(h); }
     else if(a === 'minetab'){ if(!myIdentity()){ pickIdentity(); return; } userPicked = true; activeHatim = 'mine'; window.scrollTo(0,0); render(); }
     else if(a === 'hatim-picker'){ showHatimPicker(); }
