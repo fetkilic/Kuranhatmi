@@ -879,7 +879,7 @@
    true,
    true,
    true,
-   null,
+   true,
    null,
    true,
    true,
@@ -1061,9 +1061,11 @@
    "5": true
   },
   {
+   "19": true,
    "6": true
   },
   {
+   "20": true,
    "7": true
   },
   {
@@ -3932,7 +3934,12 @@
     "t": 1797274194504,
     "ver": "1.28.1"
    },
-   null,
+   {
+    "by": "YAHYA KILIÇ",
+    "dev": "Android · Chrome (K)",
+    "t": 1797435697640,
+    "ver": "1.31.0"
+   },
    null,
    {
     "by": "SAFURA TOK",
@@ -4979,6 +4986,12 @@
    }
   },
   "48": {
+   "19": {
+    "by": "FATMA KILIÇ",
+    "dev": "iPhone · Chrome",
+    "t": 1797435698221,
+    "ver": "1.31.0"
+   },
    "6": {
     "by": "NİGAR ÇAKIR",
     "dev": "iPhone · Safari",
@@ -4987,6 +5000,12 @@
    }
   },
   "49": {
+   "20": {
+    "by": "FATMA KILIÇ",
+    "dev": "iPhone · Chrome",
+    "t": 1797435702007,
+    "ver": "1.31.0"
+   },
    "7": {
     "by": "NİGAR ÇAKIR",
     "dev": "iPhone · Safari",
@@ -6869,7 +6888,7 @@
    "EMİNE KILIÇ",
    "SEYFULLAH KILIÇ",
    "ASİYE KILIÇ",
-   null,
+   "YAHYA KILIÇ",
    null,
    "SAFURA TOK",
    "FAHREDDİN KILIÇ",
@@ -7051,9 +7070,11 @@
    "5": "NİGAR ÇAKIR"
   },
   {
+   "19": "FATMA KILIÇ",
    "6": "NİGAR ÇAKIR"
   },
   {
+   "20": "FATMA KILIÇ",
    "7": "NİGAR ÇAKIR"
   },
   {
@@ -8914,7 +8935,7 @@
    1796921433729,
    1797416006975,
    1797274194504,
-   null,
+   1797435697640,
    null,
    1788546716983,
    1797171130220,
@@ -9096,9 +9117,11 @@
    "5": 1796384489787
   },
   {
+   "19": 1797435698221,
    "6": 1796384492568
   },
   {
+   "20": 1797435702007,
    "7": 1796384496464
   },
   {
