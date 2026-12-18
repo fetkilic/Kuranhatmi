@@ -880,7 +880,7 @@
    true,
    true,
    true,
-   null,
+   true,
    true,
    true,
    true,
@@ -904,28 +904,46 @@
    true,
    true
   ],
-  {
-   "10": true,
-   "13": true,
-   "15": true,
-   "16": true,
-   "17": true,
-   "18": true,
-   "19": true,
-   "21": true,
-   "22": true,
-   "28": true,
-   "3": true,
-   "30": true,
-   "4": true,
-   "5": true
-  },
+  [
+   null,
+   null,
+   null,
+   true,
+   true,
+   true,
+   null,
+   null,
+   null,
+   null,
+   true,
+   null,
+   null,
+   true,
+   null,
+   true,
+   true,
+   true,
+   true,
+   true,
+   null,
+   true,
+   true,
+   null,
+   null,
+   null,
+   true,
+   null,
+   true,
+   true,
+   true
+  ],
   {
    "11": true,
    "14": true,
    "16": true,
    "17": true,
    "18": true,
+   "19": true,
    "20": true,
    "23": true,
    "29": true,
@@ -3940,7 +3958,12 @@
     "t": 1797435697640,
     "ver": "1.31.0"
    },
-   null,
+   {
+    "by": "ELİF KILIÇ",
+    "dev": "iPhone · Safari",
+    "t": 1797509829069,
+    "ver": "1.31.0"
+   },
    {
     "by": "SAFURA TOK",
     "dev": "Android · Chrome (K)",
@@ -4074,92 +4097,119 @@
     "ver": "1.28.1"
    }
   ],
-  "27": {
-   "10": {
-    "by": "SAFURA TOK",
-    "dev": "Android · Chrome (K)",
-    "t": 1788808534024,
-    "ver": "1.24.0"
-   },
-   "13": {
-    "by": "FETULLAH KILIÇ",
-    "dev": "iPhone · Safari",
-    "t": 1784145672103,
-    "ver": "1.5.0"
-   },
-   "15": {
-    "by": "HASAN KILIÇ",
-    "dev": "Android · Chrome (K)",
-    "t": 1784553549423,
-    "ver": "1.5.6"
-   },
-   "16": {
-    "by": "FATMA KILIÇ",
-    "dev": "iPhone · Chrome",
-    "t": 1791475065892,
-    "ver": "1.24.0"
-   },
-   "17": {
-    "by": "AYŞE KILIÇ",
-    "dev": "Android · Chrome (K)",
-    "t": 1784921714314,
-    "ver": "1.7.1"
-   },
-   "18": {
-    "by": "SEVDA DIŞIKITLI",
-    "dev": "Android · Chrome (K)",
-    "t": 1797101514922,
-    "ver": "1.27.0"
-   },
-   "19": {
-    "by": "GÜLSEN DEMİRDAŞ",
-    "dev": "iPhone · Safari",
-    "t": 1784922857715,
-    "ver": "1.6.8"
-   },
-   "21": {
-    "by": "GÜLSENEM KILIÇ",
-    "dev": "Android · Chrome (K)",
-    "t": 1785005774432,
-    "ver": "1.14.0"
-   },
-   "22": {
-    "by": "RABİYA ÇAKIR",
-    "dev": "Android · Chrome (K)",
-    "t": 1796470708190,
-    "ver": "1.26.0"
-   },
-   "28": {
-    "by": "MERYEM KILIÇ",
-    "dev": "iPhone · Safari",
-    "t": 1795280229436,
-    "ver": "1.24.0"
-   },
-   "3": {
+  "27": [
+   null,
+   null,
+   null,
+   {
     "by": "NİGAR ÇAKIR",
     "dev": "iPhone · Safari",
     "t": 1785099707214,
     "ver": "1.18.1"
    },
-   "30": {
-    "by": "GÜLFİKAR KAYA",
-    "dev": "Android · Chrome (K)",
-    "t": 1796817069538,
-    "ver": "1.27.0"
-   },
-   "4": {
+   {
     "by": "EMİNE KILIÇ",
     "dev": "iPhone · Chrome",
     "t": 1796933224982,
     "ver": "1.27.0"
    },
-   "5": {
+   {
     "by": "EMİNE KILIÇ",
     "dev": "iPhone · Chrome",
     "t": 1796933226714,
     "ver": "1.27.0"
+   },
+   null,
+   null,
+   null,
+   null,
+   {
+    "by": "SAFURA TOK",
+    "dev": "Android · Chrome (K)",
+    "t": 1788808534024,
+    "ver": "1.24.0"
+   },
+   null,
+   null,
+   {
+    "by": "FETULLAH KILIÇ",
+    "dev": "iPhone · Safari",
+    "t": 1784145672103,
+    "ver": "1.5.0"
+   },
+   null,
+   {
+    "by": "HASAN KILIÇ",
+    "dev": "Android · Chrome (K)",
+    "t": 1784553549423,
+    "ver": "1.5.6"
+   },
+   {
+    "by": "FATMA KILIÇ",
+    "dev": "iPhone · Chrome",
+    "t": 1791475065892,
+    "ver": "1.24.0"
+   },
+   {
+    "by": "AYŞE KILIÇ",
+    "dev": "Android · Chrome (K)",
+    "t": 1784921714314,
+    "ver": "1.7.1"
+   },
+   {
+    "by": "SEVDA DIŞIKITLI",
+    "dev": "Android · Chrome (K)",
+    "t": 1797101514922,
+    "ver": "1.27.0"
+   },
+   {
+    "by": "GÜLSEN DEMİRDAŞ",
+    "dev": "iPhone · Safari",
+    "t": 1784922857715,
+    "ver": "1.6.8"
+   },
+   null,
+   {
+    "by": "GÜLSENEM KILIÇ",
+    "dev": "Android · Chrome (K)",
+    "t": 1785005774432,
+    "ver": "1.14.0"
+   },
+   {
+    "by": "RABİYA ÇAKIR",
+    "dev": "Android · Chrome (K)",
+    "t": 1796470708190,
+    "ver": "1.26.0"
+   },
+   null,
+   null,
+   null,
+   {
+    "by": "GÜLSÜM GÖZEK",
+    "dev": "iPhone · Safari",
+    "t": 1797544982005,
+    "ver": "1.31.0"
+   },
+   null,
+   {
+    "by": "MERYEM KILIÇ",
+    "dev": "iPhone · Safari",
+    "t": 1795280229436,
+    "ver": "1.24.0"
+   },
+   {
+    "by": "HAFIZ HÜSEYİN KILIÇ",
+    "dev": "iPhone · Safari",
+    "t": 1797522345069,
+    "ver": "1.31.0"
+   },
+   {
+    "by": "GÜLFİKAR KAYA",
+    "dev": "Android · Chrome (K)",
+    "t": 1796817069538,
+    "ver": "1.27.0"
    }
-  },
+  ],
   "28": {
    "11": {
     "by": "SAFURA TOK",
@@ -4190,6 +4240,12 @@
     "dev": "Android · Chrome (K)",
     "t": 1784930595903,
     "ver": "1.8.3"
+   },
+   "19": {
+    "by": "SEVDA DIŞIKITLI",
+    "dev": "Android · Chrome (K)",
+    "t": 1797529925298,
+    "ver": "1.31.0"
    },
    "20": {
     "by": "",
@@ -6889,7 +6945,7 @@
    "SEYFULLAH KILIÇ",
    "ASİYE KILIÇ",
    "YAHYA KILIÇ",
-   null,
+   "ELİF KILIÇ",
    "SAFURA TOK",
    "FAHREDDİN KILIÇ",
    "ELMAS KILIÇ",
@@ -6913,28 +6969,46 @@
    "GÜLFİKAR KAYA",
    "ZEYNEP KILIÇ ÇABUK"
   ],
-  {
-   "10": "SAFURA TOK",
-   "13": "FETULLAH KILIÇ",
-   "15": "HASAN KILIÇ",
-   "16": "FATMA KILIÇ",
-   "17": "AYŞE KILIÇ",
-   "18": "SEVDA DIŞIKITLI",
-   "19": "GÜLSEN DEMİRDAŞ",
-   "21": "GÜLSENEM KILIÇ",
-   "22": "RABİYA ÇAKIR",
-   "28": "MERYEM KILIÇ",
-   "3": "NİGAR ÇAKIR",
-   "30": "GÜLFİKAR KAYA",
-   "4": "EMİNE KILIÇ",
-   "5": "EMİNE KILIÇ"
-  },
+  [
+   null,
+   null,
+   null,
+   "NİGAR ÇAKIR",
+   "EMİNE KILIÇ",
+   "EMİNE KILIÇ",
+   null,
+   null,
+   null,
+   null,
+   "SAFURA TOK",
+   null,
+   null,
+   "FETULLAH KILIÇ",
+   null,
+   "HASAN KILIÇ",
+   "FATMA KILIÇ",
+   "AYŞE KILIÇ",
+   "SEVDA DIŞIKITLI",
+   "GÜLSEN DEMİRDAŞ",
+   null,
+   "GÜLSENEM KILIÇ",
+   "RABİYA ÇAKIR",
+   null,
+   null,
+   null,
+   "GÜLSÜM GÖZEK",
+   null,
+   "MERYEM KILIÇ",
+   "HAFIZ HÜSEYİN KILIÇ",
+   "GÜLFİKAR KAYA"
+  ],
   {
    "11": "SAFURA TOK",
    "14": "FETULLAH KILIÇ",
    "16": "HASAN KILIÇ",
    "17": "FATMA KILIÇ",
    "18": "AYŞE KILIÇ",
+   "19": "SEVDA DIŞIKITLI",
    "20": "GÜLSEN DEMİRDAŞ",
    "23": "HASAN KILIÇ",
    "29": "MERYEM KILIÇ",
@@ -8936,7 +9010,7 @@
    1797416006975,
    1797274194504,
    1797435697640,
-   null,
+   1797509829069,
    1788546716983,
    1797171130220,
    1797177048287,
@@ -8960,28 +9034,46 @@
    1796319068853,
    1797327467950
   ],
-  {
-   "10": 1788808534024,
-   "13": 1784145672103,
-   "15": 1784553549423,
-   "16": 1791475065892,
-   "17": 1784921714314,
-   "18": 1797101514922,
-   "19": 1784922857715,
-   "21": 1785005774432,
-   "22": 1796470708190,
-   "28": 1795280229436,
-   "3": 1785099707214,
-   "30": 1796817069538,
-   "4": 1796933224982,
-   "5": 1796933226714
-  },
+  [
+   null,
+   null,
+   null,
+   1785099707214,
+   1796933224982,
+   1796933226714,
+   null,
+   null,
+   null,
+   null,
+   1788808534024,
+   null,
+   null,
+   1784145672103,
+   null,
+   1784553549423,
+   1791475065892,
+   1784921714314,
+   1797101514922,
+   1784922857715,
+   null,
+   1785005774432,
+   1796470708190,
+   null,
+   null,
+   null,
+   1797544982005,
+   null,
+   1795280229436,
+   1797522345069,
+   1796817069538
+  ],
   {
    "11": 1788810723789,
    "14": 1784364684561,
    "16": 1784553567309,
    "17": 1791821545714,
    "18": 1784930595903,
+   "19": 1797529925298,
    "20": 1791474496711,
    "23": 1787748123234,
    "29": 1795343282978,
