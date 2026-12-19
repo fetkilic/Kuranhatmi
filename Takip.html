@@ -637,7 +637,7 @@
   <div id="app"><div class="skel" aria-hidden="true"><div class="skel-bar"></div><div class="skel-card"></div><div class="skel-card"></div><div class="skel-card"></div></div></div>
 
   <footer>Bir cüzü "okundu" işaretlemek için karta dokunun. Her yeni hatimde okuyucuların cüzü bir ileri kayar. Firebase bağlıyken işaretlemeler tüm aileyle gerçek zamanlı paylaşılır.</footer>
-  <div class="app-version">V1.31.0</div>
+  <div class="app-version">V1.32.0</div>
 </div>
 
 <input type="file" id="photoInput" accept="image/*" style="display:none;" onchange="onPhotoSelected(this)">
@@ -679,7 +679,7 @@
 <script src="https://www.gstatic.com/firebasejs/12.15.0/firebase-database-compat.js"></script>
 <script>
 /* ---- Sürüm & otomatik güncelleme ---- */
-const APP_VERSION = '1.31.0';
+const APP_VERSION = '1.32.0';
 (function(){
   try{
     const vEl = document.querySelector('.app-version');
@@ -1021,9 +1021,10 @@ function load(){
   if(!st.manuel) st.manuel = {};
   if(!st.overrides) st.overrides = {};
   if(!st.pcount) st.pcount = 30;
+  if(!st.handovers) st.handovers = {};
   return st;
 }
-let state = {hatimCount:1, done:{}, archived:[], removed:[], names:{}, snapshots:{}, readers:{}, times:{}, meta:{}, open:{}, inactive:{}, placeholder:{}, volunteer:{}, manuel:{}, overrides:{}, pcount:30, rotSeeds:{}, visits:{}, photos:{}, releases:{}, claims:{}, broadcast:null, handoffs:{}};
+let state = {hatimCount:1, done:{}, archived:[], removed:[], names:{}, snapshots:{}, readers:{}, times:{}, meta:{}, open:{}, inactive:{}, placeholder:{}, volunteer:{}, manuel:{}, overrides:{}, pcount:30, rotSeeds:{}, visits:{}, photos:{}, releases:{}, claims:{}, broadcast:null, handoffs:{}, handovers:{}};
 if(!useFirebase){ state = load(); }
 function save(){ window.__state = state; try{ localStorage.setItem(KEY, JSON.stringify(state)); }catch(e){} }
 
@@ -1059,6 +1060,8 @@ function applySnap(val, fromCache){
   state.rotSeeds = val.rotSeeds || {};
   state.releases = val.releases || {};
   state.handoffs = val.handoffs || {};
+  state.handovers = val.handovers || {};
+  checkHandoverIdentity();
   state.claims = val.claims || {};
   state.photos = val.photos || {};
   state.visits = val.visits || {};
@@ -1171,6 +1174,7 @@ modal.addEventListener('click', function(e){
     if(a === 'adm-add-place'){ syncAdminInputs(); adminRows.push({name:'Gönüllü', active:true, placeholder:true}); showAdminPanel(); return; }
     if(a === 'adm-transfer'){ showTransferPicker(); return; }
     if(a === 'adm-merge'){ syncAdminInputs(); showMergePicker(); return; }
+    if(a === 'adm-handover'){ syncAdminInputs(); showHandoverPicker(); return; }
     if(a === 'adm-add-manuel'){ syncAdminInputs(); adminRows.push({name:'Özel Kullanıcı', active:true, manuel:true}); showAdminPanel(); return; }
     if(a === 'adm-to-place'){ syncAdminInputs(); showToPlacePicker(); return; }
     if(a === 'adm-set-place'){ const i = +b.dataset.ai; if(adminRows[i]){ adminRows[i].placeholder = true; adminRows[i].volunteer = false; } showAdminPanel(); return; }
@@ -1347,6 +1351,7 @@ function showAdminPanel(){
         +'<button class="btn admin-add place" data-action="adm-add-place">＋ Gönüllü yeri ekle</button>'
         +'<button class="btn admin-add" data-action="adm-transfer" style="background:#1a2e4d;border-color:#2f5aa8;color:#c9dcff;">🔀 Cüzleri Başka Kişiye Taşı</button>'
         +'<button class="btn admin-add" data-action="adm-merge" style="background:#2a1d3d;border-color:#7a4fb0;color:#e2d0ff;">🔗 Özel Kişiyle Birleştir</button>'
+        +'<button class="btn admin-add" data-action="adm-handover" style="background:#0f3a2e;border-color:#1f8a6a;color:#c8f5e3;">🔁 Kişi Devri (ayrılanın yerine yeni kişi)</button>'
         +'</div>',
     okText:'Kaydet',
     onOk:saveAdminParticipants
@@ -1452,6 +1457,195 @@ function mergeSlotWithSpecial(si, mi){
     showAdminPanel();
     setTimeout(function(){ uiAlert('✓ Birleştirildi', escAttr(slot.name)+' artık '+(si+1)+'. sırada. '+moved+' elle atanmış cüz taşındı.'); }, 50);
   }, 50);
+}
+/* ---- V1.32: Kişi devri — ayrılan kişinin yerine yenisi (KAYMA YOK) ---------------
+   Sıra numarası (slot) aynı kalır; yalnız o slotun adı değişir. Rotasyon, gönüllü
+   havuzu ve diğer kişilerin cüzleri hiç kıpırdamaz.
+   - Ayrılanın okuduğu cüzler okundu kalır ve onun adıyla görünür (okuyucu adı kalıcı yazılır).
+   - Ayrılanın okunmamış cüzleri ve sonraki hatimler yeni kişiye geçer.
+   - Arşivlenmiş / tamamlanmış hatimlerin isimleri dondurulur. */
+const HO_BAD = /[<>"&]/;
+function hoNorm(s){ return String(s == null ? '' : s).replace(/\s+/g, ' ').trim(); }
+function hoKey(s){ return hoNorm(s).toLocaleLowerCase('tr-TR'); }
+function hoCurrentHatim(){
+  const now = Date.now();
+  for(let h = 1; h <= state.hatimCount; h++){ if(hatimDeadlineDate(h).getTime() >= now) return h; }
+  return state.hatimCount + 1;
+}
+function hoUnsaved(){
+  const M = participantCount();
+  if(adminRows.length !== M) return true;
+  for(let i = 0; i < M; i++){
+    const r = adminRows[i];
+    if(hoNorm(r.name) !== hoNorm(liveName(i))) return true;
+    if(!!r.active === isInactive(i)) return true;
+    if(!!r.placeholder !== isPlaceholder(i) || !!r.volunteer !== isVolunteer(i) || !!r.manuel !== isManuel(i)) return true;
+  }
+  return false;
+}
+function handoverPlan(i){
+  const X = liveName(i), cur = hoCurrentHatim();
+  const p = { i:i, name:X, readCount:0, fix:[], pending:[], pendPast:0, firstH:0, lastH:0, frozen:0, snapH:[], active:!isInactive(i), manuel:isManuel(i) };
+  for(let h = 1; h <= state.hatimCount; h++){
+    const removed = isRemoved(h), archived = isArchived(h);
+    for(let c = 1; c <= 30; c++){
+      if(isDone(h, c)){
+        if(readerName(h, c) === X){
+          if(!removed) p.readCount++;
+          const st = state.readers && state.readers[h] && state.readers[h][c];
+          if(st !== X) p.fix.push([h, c]);
+        }
+      } else if(!removed && effectiveIndex(c, h) === i){
+        if(archived){ p.frozen++; }
+        else {
+          p.pending.push([h, c]);
+          if(h < cur) p.pendPast++;
+          if(!p.firstH) p.firstH = h;
+          p.lastH = h;
+        }
+      }
+    }
+    if(!removed && countDone(h) === 30 && !(state.snapshots && state.snapshots[h])) p.snapH.push(h);
+  }
+  return p;
+}
+function hoLogRows(){
+  const arr = [];
+  const hv = state.handovers || {};
+  Object.keys(hv).forEach(function(k){ const r = hv[k]; if(r && r.from != null) arr.push(r); });
+  arr.sort(function(a, b){ return (b.t || 0) - (a.t || 0); });
+  return arr.slice(0, 5).map(function(r){
+    return '<div class="lg-bot" style="margin-top:4px;">' + fmtTime(r.t) + ' · ' + ((+r.i) + 1) + '. sıra: ' + escAttr(r.from) + ' → ' + escAttr(r.to) + '</div>';
+  }).join('');
+}
+function showHandoverPicker(pre){
+  pre = pre || {};
+  if(hoUnsaved()){
+    uiConfirm({
+      title:'Önce kaydet',
+      body:'Katılımcı panelinde <b>kaydedilmemiş değişiklik</b> var. Önce <b>Kaydet</b>’e bas, sonra devri yap; böylece iki işlem birbirine karışmaz.',
+      okText:'Panele dön', hideCancel:true, onOk: showAdminPanel
+    });
+    return;
+  }
+  let opts = '<option value="">— seç —</option>';
+  adminRows.forEach(function(r, i){
+    if(r.placeholder) return;
+    const nm = hoNorm(r.name); if(!nm) return;
+    opts += '<option value="' + i + '"' + (pre.i === i ? ' selected' : '') + '>' + (i + 1) + '. ' + escAttr(nm) + (r.active ? '' : ' (pasif)') + (r.manuel ? ' — Özel' : '') + '</option>';
+  });
+  const log = hoLogRows();
+  uiConfirm({
+    wide:true,
+    title:'🔁 Kişi Devri',
+    body:'<div class="admin-note">Biri ayrılıp yerine yenisi geçtiğinde kullan. <b>Sıra numarası aynı kalır, kimsenin cüzü kaymaz.</b><br>'
+        + '• Ayrılanın <b>okuduğu cüzler</b> okundu kalır, onun adıyla görünür.<br>'
+        + '• Ayrılanın <b>okunmamış cüzleri</b> ve sonraki hatimleri yeni kişiye geçer.</div>'
+        + '<div style="margin-top:10px;font-size:12px;color:var(--muted);font-weight:700;">Kim ayrılıyor?</div>'
+        + '<select id="hoFrom" class="admin-input" style="width:100%;">' + opts + '</select>'
+        + '<div style="margin-top:10px;font-size:12px;color:var(--muted);font-weight:700;">Yerine gelecek kişinin adı</div>'
+        + '<input id="hoName" class="admin-input" style="width:100%;" maxlength="40" placeholder="Ad Soyad" value="' + escAttr(pre.name || '') + '">'
+        + (log ? '<div style="margin-top:14px;font-size:12px;color:var(--muted);font-weight:700;">Önceki devirler</div>' + log : ''),
+    okText:'Devam', cancelText:'Vazgeç',
+    onOk: function(){
+      const sel = document.getElementById('hoFrom').value;
+      const name = hoNorm(document.getElementById('hoName').value);
+      const back = { i: sel === '' ? undefined : +sel, name: name };
+      const warn = function(msg){
+        uiConfirm({ title:'Kontrol et', body:msg, okText:'Geri', hideCancel:true, onOk:function(){ showHandoverPicker(back); } });
+      };
+      if(sel === ''){ warn('Ayrılan kişiyi listeden seç.'); return; }
+      if(!name){ warn('Yerine gelecek kişinin adını yaz.'); return; }
+      if(HO_BAD.test(name)){ warn('İsimde <b>&lt; &gt; &quot; &amp;</b> karakterlerini kullanma.'); return; }
+      const M = participantCount();
+      for(let j = 0; j < M; j++){
+        if(hoKey(liveName(j)) === hoKey(name)){
+          warn('<b>' + escAttr(name) + '</b> adı listede zaten var (' + (j + 1) + '. sıra). Aynı isimle iki kişi olursa okunan cüzler birbirine karışır; farklı yaz (ör. soyadıyla).');
+          return;
+        }
+      }
+      showHandoverConfirm(+sel, name);
+    },
+    onCancel: showAdminPanel
+  });
+}
+function hoRange(p){
+  return p.firstH === p.lastH ? (p.firstH + '. hatim') : (p.firstH + '.–' + p.lastH + '. hatim arası');
+}
+function showHandoverConfirm(i, name){
+  const p = handoverPlan(i);
+  const X = escAttr(p.name), B = escAttr(name);
+  let t = '<span class="hl">' + X + ' → ' + B + '</span><div style="margin-top:6px;">' + (i + 1) + '. sıra</div><div style="margin-top:12px;line-height:1.55;">';
+  t += '✓ <b>' + p.readCount + ' okunmuş cüz</b> okundu kalır, <b>' + X + '</b> adıyla görünür.<br>';
+  if(p.pending.length){
+    t += '➜ <b>' + p.pending.length + ' okunmamış cüz</b> <b>' + B + '</b>’e geçer (' + hoRange(p) + '). Sonraki hatimler de ' + B + '’e atanır.<br>';
+    if(p.pendPast) t += '⚠️ Bunların <b>' + p.pendPast + '</b> tanesi süresi geçmiş hatimlerde; onlar da ' + B + '’e geçer.<br>';
+  } else {
+    t += '➜ ' + X + '’in okunmamış cüzü yok; sonraki hatimler ' + B + '’e atanır.<br>';
+  }
+  if(p.frozen) t += 'ℹ️ Arşivdeki hatimlerde okunmamış ' + p.frozen + ' cüz ' + X + ' adıyla donuk kalır.<br>';
+  if(!p.active || p.manuel) t += 'ℹ️ ' + X + ' ' + (p.manuel ? 'özel kullanıcı' : 'pasif') + ' olduğu için rotasyonda değil; ' + B + ' de aynı durumda devralır.<br>';
+  t += '✓ Diğer kişilerin hiçbir cüzü yer değiştirmez.<br>';
+  t += '🗑️ ' + X + '’in profil fotoğrafı ve son görülme kaydı silinir. İşlemden önce otomatik yedek alınır.';
+  t += '</div><div class="admin-note" style="margin-top:12px;">' + B + ' uygulamayı açınca listeden kendi adını seçmeli. ' + X + '’in telefonu bir sonraki açılışta kimlik soracak.</div>';
+  uiConfirm({
+    wide:true, title:'🔁 Devri onayla', body:t,
+    okText:'🔁 Devret', cancelText:'Geri',
+    onOk: function(){ doHandover(i, name); },
+    onCancel: function(){ showHandoverPicker({ i:i, name:name }); }
+  });
+}
+function doHandover(i, newName){
+  if(staleGuard()) return;
+  const p = handoverPlan(i);
+  const X = p.name;
+  autoBackup('Kişi devri: ' + X + ' → ' + newName);
+  const t = Date.now();
+  const rec = { i:i, from:X, to:newName, t:t, read:p.readCount, moved:p.pending.length };
+  const nameVal = (i < 30 && newName === names[i]) ? null : newName;
+  const done = function(){
+    initAdminRows(); showAdminPanel();
+    setTimeout(function(){
+      uiAlert('✓ Devredildi', '<b>' + escAttr(newName) + '</b> artık ' + (i + 1) + '. sırada. ' + p.readCount + ' okunmuş cüz ' + escAttr(X) + ' adıyla kaldı; ' + p.pending.length + ' okunmamış cüz ' + escAttr(newName) + '’e geçti.');
+    }, 60);
+  };
+  if(useFirebase){
+    const u = {};
+    p.fix.forEach(function(x){ u['readers/' + x[0] + '/' + x[1]] = X; });
+    p.snapH.forEach(function(h){ u['snapshots/' + h] = snapNames(); });
+    u['names/' + i] = nameVal;
+    u['photos/' + i] = null;
+    u['visits/' + i] = null;
+    u['handovers/' + t] = rec;
+    fbRoot().update(u).then(done, function(){ uiAlert('Yazılamadı', 'Devir kaydedilemedi, hiçbir şey değişmedi. Bağlantını kontrol edip tekrar dene.'); });
+  } else {
+    state.readers = state.readers || {}; state.snapshots = state.snapshots || {}; state.names = state.names || {};
+    p.fix.forEach(function(x){ if(!state.readers[x[0]]) state.readers[x[0]] = {}; state.readers[x[0]][x[1]] = X; });
+    p.snapH.forEach(function(h){ state.snapshots[h] = snapNames(); });
+    if(nameVal === null) delete state.names[i]; else state.names[i] = nameVal;
+    if(state.photos) delete state.photos[i];
+    if(state.visits) delete state.visits[i];
+    state.handovers = state.handovers || {}; state.handovers[t] = rec;
+    checkHandoverIdentity();
+    save(); render();
+    done();
+  }
+}
+// Devredilen kişinin telefonu: kimlik hâlâ eski sahibinin adıysa temizle (yeni kişinin cüzleri onun görünmesin)
+function checkHandoverIdentity(){
+  if(!myUser || !state.handovers) return false;
+  let last = null;
+  Object.keys(state.handovers).forEach(function(k){
+    const r = state.handovers[k];
+    if(r && +r.i === +myUser.idx && (!last || (r.t || 0) >= (last.t || 0))) last = r;
+  });
+  if(last && last.from === myUser.name && last.to !== myUser.name){
+    myUser = null; saveMe();
+    try{ sessionStorage.removeItem('hatim_idprompt'); }catch(e){}
+    identityPrompted = false;
+    return true;
+  }
+  return false;
 }
 function showToPlacePicker(){
   let rows = '';
@@ -1824,11 +2018,11 @@ function showSearch(){
 
 /* ---- Yedek: indir / geri yükle / otomatik anlık yedek ---- */
 const AUTO_BK_KEY = 'hatim_autobk_v1';
-const BACKUP_CORE_KEYS = ['meta','done','readers','times','overrides','open','placeholder','volunteer','manuel','inactive','names','snapshots','archived','removed','pcount','rotSeeds','releases','claims','handoffs'];
+const BACKUP_CORE_KEYS = ['meta','done','readers','times','overrides','open','placeholder','volunteer','manuel','inactive','names','snapshots','archived','removed','pcount','rotSeeds','releases','claims','handoffs','handovers'];
 let _rawSnap = null;
 function stateToRaw(){
   const r = {};
-  ['done','readers','times','meta','overrides','open','placeholder','volunteer','manuel','inactive','names','snapshots','rotSeeds','releases','claims','handoffs','photos','visits'].forEach(function(k){
+  ['done','readers','times','meta','overrides','open','placeholder','volunteer','manuel','inactive','names','snapshots','rotSeeds','releases','claims','handoffs','handovers','photos','visits'].forEach(function(k){
     if(state[k] && Object.keys(state[k]).length) r[k] = JSON.parse(JSON.stringify(state[k]));
   });
   r.pcount = state.pcount;
@@ -4379,6 +4573,7 @@ if('serviceWorker' in navigator){
   });
 }
 loadMe();
+checkHandoverIdentity();
 detectCityOnce();
 setTimeout(askNotifPermissionOnce, 1200);
 setTimeout(recordVisit, 1600);
