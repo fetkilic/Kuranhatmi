@@ -465,6 +465,18 @@
   .lk-btns{display:flex;gap:6px;flex:none;}
   .lk-btns .admin-flag{flex:none;min-width:46px;min-height:40px;font-size:17px;padding:4px 8px;}
   .admin-add:hover{border-color:#cc9a33;color:#f0e2b8;}
+  #appToast{display:none;position:fixed;left:50%;transform:translateX(-50%);bottom:calc(92px + env(safe-area-inset-bottom));width:max-content;max-width:min(92vw,420px);padding:10px 14px;border-radius:12px;font-size:13px;line-height:1.4;z-index:9500;box-shadow:0 6px 20px rgba(0,0,0,.45);cursor:pointer;}
+  #appToast.show{display:block;}
+  #appToast.warn{background:#3b1b1b;border:1px solid #c75a5a;color:#ffd9d9;}
+  #appToast.info{background:var(--bg2);border:1px solid var(--line);color:var(--text);}
+  .sec-list{display:flex;flex-direction:column;gap:6px;max-height:50vh;overflow-y:auto;padding-right:4px;margin-bottom:6px;}
+  .sec-row{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;padding:7px 10px;border:1px solid var(--line);border-radius:10px;background:var(--bg2);font-size:13.5px;line-height:1.4;}
+  .sec-k{color:var(--muted);flex:none;}
+  .sec-v{font-weight:700;text-align:right;overflow-wrap:anywhere;min-width:0;}
+  .sec-v small{font-weight:600;color:var(--muted);}
+  .sec-ok{color:var(--green-l);} .sec-bad{color:#ff9a9a;} .sec-warn{color:#e6c877;}
+  .sec-names{font-size:12.5px;color:var(--muted);line-height:1.5;padding:2px 4px 6px;}
+  .sec-out{font-size:13px;line-height:1.5;padding:8px 10px;border:1px dashed var(--line);border-radius:10px;min-height:20px;}
   .celebrate{font-size:15px;color:var(--text);line-height:1.65;}
   .celebrate b{color:#d9b44a;}
   .celebrate .dua{display:inline-block;color:var(--green-l);font-weight:800;margin-top:2px;}
@@ -634,7 +646,7 @@
   <div id="app"><div class="skel" aria-hidden="true"><div class="skel-bar"></div><div class="skel-card"></div><div class="skel-card"></div><div class="skel-card"></div></div></div>
 
   <footer>Bir cüzü "okundu" işaretlemek için karta dokunun. Her yeni hatimde okuyucuların cüzü bir ileri kayar. Firebase bağlıyken işaretlemeler tüm aileyle gerçek zamanlı paylaşılır.</footer>
-  <div class="app-version">V1.33.0</div>
+  <div class="app-version">V1.34.0</div>
 </div>
 
 <input type="file" id="photoInput" accept="image/*" style="display:none;" onchange="onPhotoSelected(this)">
@@ -676,7 +688,7 @@
 <script src="https://www.gstatic.com/firebasejs/12.15.0/firebase-database-compat.js"></script>
 <script>
 /* ---- Sürüm & otomatik güncelleme ---- */
-const APP_VERSION = '1.33.0';
+const APP_VERSION = '1.34.0';
 (function(){
   try{
     const vEl = document.querySelector('.app-version');
@@ -685,6 +697,7 @@ const APP_VERSION = '1.33.0';
   fetch('version.json?ts=' + Date.now(), { cache: 'no-store' })
     .then(function(r){ return r.json(); })
     .then(function(data){
+      try{ window.__REMOTE_AUTH = !!(data && data.auth); if(typeof maybeStartAuth === 'function') maybeStartAuth(); }catch(e){}
       const latest = (data && data.v) ? String(data.v) : null;
       if(!latest || latest === APP_VERSION) return;
       let tried = '';
@@ -711,6 +724,7 @@ function personFor(c, h){ return (((c - h) % 30) + 30) % 30; }
 
 /* ---- Admin / isim sürümleme ---- */
 const ADMIN_PASS = "Hacibaba!";
+const ADMIN_EMAIL = "yonetici@example.com"; /* Firebase yönetici hesabı. Şifre kaynakta DEĞİL, Firebase'de tutulur. */
 let isAdmin = false;
 function escAttr(s){ return String(s).replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;'); }
 function fmtTime(t){
@@ -972,8 +986,62 @@ const useFirebase = firebaseConfig.databaseURL
   && firebaseConfig.databaseURL.indexOf("BURAYA") === -1
   && typeof firebase !== "undefined";
 let db = null;
-function fbRoot(){ return db.ref('hatim'); }
-function fbPath(p){ return db.ref('hatim/' + p); }
+/* ---- V1.34 · Yazma güvenliği: reddedilen yazma sessiz kalmasın, izin hatasında bir kez yeniden dene ---- */
+function isPermDenied(e){ const s = String((e && (e.code || e.message)) || e || ''); return /permission[_ -]?denied/i.test(s); }
+function errCode(e){ return String((e && (e.code || e.message)) || e || 'err'); }
+function showToast(msg, kind, ms){
+  try{
+    let el = document.getElementById('appToast');
+    if(!el){
+      el = document.createElement('div'); el.id = 'appToast';
+      el.addEventListener('click', function(){ el.classList.remove('show'); });
+      document.body.appendChild(el);
+    }
+    el.className = 'show ' + (kind || 'warn');
+    el.textContent = msg;
+    clearTimeout(showToast._t);
+    showToast._t = setTimeout(function(){ el.classList.remove('show'); }, ms || 9000);
+  }catch(e){}
+}
+let _wwLast = 0, _wwRetry = 0;
+function writeFailed(err){
+  try{ console.warn('Firebase yazma hatası:', errCode(err)); }catch(e){}
+  window.__lastWriteErr = errCode(err);
+  const now = Date.now();
+  if(now - _wwLast < 8000) return;
+  _wwLast = now;
+  showToast(isPermDenied(err)
+    ? '⚠️ Kaydedilemedi: yetki yok. Uygulamayı kapatıp yeniden aç; sürerse yöneticiye haber ver.'
+    : '⚠️ Kaydedilemedi. Bağlantını kontrol edip tekrar dene.', 'warn', 10000);
+}
+function watchWrite(p, redo){
+  if(!p || typeof p.then !== 'function') return;
+  p.then(null, function(err){
+    if(redo && isPermDenied(err) && _wwRetry < 3){
+      _wwRetry++;
+      ensureAuth().then(function(){ return redo(); }).then(
+        function(){ _wwRetry = Math.max(0, _wwRetry - 1); },
+        function(e2){ _wwRetry = Math.max(0, _wwRetry - 1); writeFailed(e2); });
+    } else { writeFailed(err); }
+  });
+}
+function guardRef(ref){
+  ['update', 'set', 'remove'].forEach(function(m){
+    const orig = ref[m];
+    if(typeof orig !== 'function') return;
+    ref[m] = function(){
+      const args = arguments;
+      const p = orig.apply(ref, args);
+      watchWrite(p, function(){ return orig.apply(ref, args); });
+      return p;
+    };
+  });
+  return ref;
+}
+function fbRootQuiet(){ return db.ref('hatim'); }
+function fbPathQuiet(p){ return db.ref('hatim/' + p); }
+function fbRoot(){ return guardRef(db.ref('hatim')); }
+function fbPath(p){ return guardRef(db.ref('hatim/' + p)); }
 function setStatus(s){
   const el = document.getElementById('status'); if(!el) return;
   el.className = 'status ' + s;
@@ -1030,6 +1098,50 @@ function countDone(h){ const o = state.done[h] || {}; return Object.keys(o).filt
 function isArchived(h){ return state.archived.indexOf(h) !== -1; }
 function isRemoved(h){ return state.removed.indexOf(h) !== -1; }
 
+/* ---- V1.34 · IP adresi artık saklanmaz; eski kayıtlardaki ip alanları açılışta silinir ---- */
+let _purgeAt = 0, _purgeTries = 0;
+function purgeIpFields(val){
+  if(!useFirebase || !val || typeof val !== 'object') return;
+  const now = Date.now();
+  if(_purgeTries >= 3 || now - _purgeAt < 60000) return;
+  const u = {}; let n = 0;
+  const m = val.meta;
+  if(m && typeof m === 'object'){
+    Object.keys(m).forEach(function(h){
+      const row = m[h];
+      if(!row || typeof row !== 'object') return;
+      Object.keys(row).forEach(function(c){
+        const e = row[c];
+        if(e && typeof e === 'object' && e.ip !== undefined){ u['meta/' + h + '/' + c + '/ip'] = null; n++; }
+      });
+    });
+  }
+  const v = val.visits;
+  if(v && typeof v === 'object'){
+    Object.keys(v).forEach(function(i){
+      const e = v[i];
+      if(e && typeof e === 'object' && e.ip !== undefined){ u['visits/' + i + '/ip'] = null; n++; }
+    });
+  }
+  if(!n) return;
+  _purgeAt = now; _purgeTries++;
+  try{ fbRootQuiet().update(u).then(null, function(err){ try{ console.warn('IP temizliği yazılamadı:', errCode(err)); }catch(e){} }); }catch(e){}
+}
+function stripIpDeep(data){
+  try{
+    ['meta', 'visits'].forEach(function(k){
+      const t = data && data[k];
+      if(!t || typeof t !== 'object') return;
+      Object.keys(t).forEach(function(a){
+        const x = t[a];
+        if(!x || typeof x !== 'object') return;
+        if('ip' in x) delete x.ip;
+        Object.keys(x).forEach(function(b){ const y = x[b]; if(y && typeof y === 'object' && 'ip' in y) delete y.ip; });
+      });
+    });
+  }catch(e){}
+  return data;
+}
 function applySnap(val, fromCache){
   if(!fromCache){ _rawSnap = val; if(useFirebase){ const first = !_gotLive; _gotLive = true; if(_fromCache || first){ _fromCache = false; refreshStatus(); } } }
   val = val || {};
@@ -1062,6 +1174,7 @@ function applySnap(val, fromCache){
   if(fromCache){ render(); return; }
   cacheSnapshot();
   checkBroadcast();
+  purgeIpFields(val);
   const currentCycle = Math.floor((state.hatimCount - 1) / 30);
   if(currentCycle >= 1){
     const newSeeds = {};
@@ -1177,6 +1290,13 @@ modal.addEventListener('click', function(e){
       });
       return;
     }
+    if(a === 'sec-refresh'){ showSecurityStatus(); return; }
+    if(a === 'sec-test'){ secTest(); return; }
+    if(a === 'sec-copy-uid'){
+      const cu2 = (_auth && _auth.currentUser) || _authUser;
+      if(cu2){ copyText(cu2.uid).then(function(ok){ b.textContent = ok ? '✓ Kopyalandı' : 'Kopyalanamadı, UID\'yi elle seç'; }); }
+      return;
+    }
     if(a === 'adm-add-manuel'){ syncAdminInputs(); adminRows.push({name:'Özel Kullanıcı', active:true, manuel:true}); showAdminPanel(); return; }
     if(a === 'adm-to-place'){ syncAdminInputs(); showToPlacePicker(); return; }
     if(a === 'adm-set-place'){ const i = +b.dataset.ai; if(adminRows[i]){ adminRows[i].placeholder = true; adminRows[i].volunteer = false; } showAdminPanel(); return; }
@@ -1240,6 +1360,205 @@ function initAdminRows(){
     });
   }
 }
+/* ---- V1.34 · Firebase oturumu (anonim katılımcı + yönetici hesabı) ----
+   Katılımcı oturumu yalnızca sürüm.json'da "auth":1 olunca (ya da izin hatasında) açılır.
+   Bayrak kapalıyken katılımcı cihazlarının ağ davranışı V1.33 ile aynıdır. */
+let _auth = null, _authUser = null, _authBooted = false, _authErr = '', _adminFb = false, _adminBusy = false;
+let _authSdkP = null, _authReadyP = null, _authReadyRes = null, _anonP = null, _anonBusy = false;
+function loadAuthSdk(){
+  if(_authSdkP) return _authSdkP;
+  _authSdkP = new Promise(function(resolve){
+    try{
+      if(typeof firebase === 'undefined'){ resolve(false); return; }
+      if(typeof firebase.auth === 'function'){ resolve(true); return; }
+      const s = document.createElement('script');
+      s.src = 'https://www.gstatic.com/firebasejs/12.15.0/firebase-auth-compat.js';
+      s.async = true;
+      s.onload = function(){ resolve(typeof firebase.auth === 'function'); };
+      s.onerror = function(){ resolve(false); };
+      document.head.appendChild(s);
+      setTimeout(function(){ resolve(typeof firebase.auth === 'function'); }, 10000);
+    }catch(e){ resolve(false); }
+  }).then(function(ok){ if(!ok) _authSdkP = null; return ok; });
+  return _authSdkP;
+}
+function authCode(){ return _authUser ? (_authUser.isAnonymous ? 'a' : 'e') : ''; }
+function noteAuthForVisit(){
+  const au = authCode();
+  if(_visitAu !== null && _visitAu !== au){ setTimeout(recordVisit, 300); }
+}
+function authSetup(){
+  if(_auth) return true;
+  try{
+    _auth = firebase.auth();
+    _authReadyP = new Promise(function(res){ _authReadyRes = res; });
+    _auth.onAuthStateChanged(function(u){
+      _authUser = u || null;
+      if(_authReadyRes){ _authReadyRes(true); _authReadyRes = null; }
+      if(!u && !_adminBusy){ if(!_anonBusy) _anonP = null; signInAnon(false); }
+      noteAuthForVisit();
+    }, function(e){
+      _authErr = errCode(e);
+      if(_authReadyRes){ _authReadyRes(false); _authReadyRes = null; }
+    });
+    return true;
+  }catch(e){ _auth = null; _authErr = errCode(e); return false; }
+}
+function signInAnon(force){
+  if(!_auth) return Promise.resolve(false);
+  if(_anonBusy) return _anonP;            // zaten sürüyor: ikinci hesap açma
+  if(_anonP && !force) return _anonP;
+  _anonBusy = true;
+  setTimeout(function(){ _anonBusy = false; }, 15000);   // takılırsa kilidi bırak
+  _anonP = Promise.resolve().then(function(){ return _auth.signInAnonymously(); })
+    .then(function(){ _authErr = ''; _anonBusy = false; return true; }, function(e){ _authErr = errCode(e); _anonBusy = false; return false; });
+  return _anonP;
+}
+function maybeStartAuth(){
+  if(_authBooted || !window.__REMOTE_AUTH || !useFirebase || !db) return;
+  _authBooted = true;
+  loadAuthSdk().then(function(ok){ if(ok) authSetup(); else _authErr = 'sdk-unavailable'; });
+}
+function ensureAuth(){
+  const work = loadAuthSdk().then(function(ok){
+    if(!ok || !authSetup()) return false;
+    return Promise.race([_authReadyP, new Promise(function(r){ setTimeout(function(){ r(false); }, 6000); })]).then(function(){
+      const u = _auth.currentUser;
+      if(u){ return u.getIdToken(true).then(function(){ return true; }, function(){ return false; }); }
+      return signInAnon(true);
+    });
+  }).then(null, function(){ return false; });
+  return Promise.race([work, new Promise(function(r){ setTimeout(function(){ r(false); }, 9000); })]);   // en geç 9 sn
+}
+function adminLogin(pw, done){
+  if(pw === ADMIN_PASS){ done(true, 'legacy'); return; }
+  _authErr = '';
+  if(!pw){ done(false); return; }
+  _adminBusy = true;
+  showToast('⏳ Giriş yapılıyor…', 'info', 4000);
+  let finished = false;
+  function fin(ok){
+    if(finished) return;
+    finished = true;
+    _adminBusy = false;
+    try{ const t = document.getElementById('appToast'); if(t) t.classList.remove('show'); }catch(e){}
+    if(ok) _adminFb = true;
+    done(!!ok, ok ? 'firebase' : '');
+  }
+  setTimeout(function(){ if(!finished){ _authErr = 'timeout'; fin(false); } }, 12000);
+  loadAuthSdk().then(function(ok){
+    if(!ok){ _authErr = 'sdk-unavailable'; return false; }
+    if(!authSetup()) return false;
+    return _auth.signInWithEmailAndPassword(ADMIN_EMAIL, pw).then(function(cred){
+      const u = (cred && cred.user) || _auth.currentUser;
+      return !!(u && u.email === ADMIN_EMAIL);
+    }, function(e){ _authErr = errCode(e); return false; });
+  }).then(fin, function(e){ _authErr = errCode(e); fin(false); });
+}
+function adminFailAlert(){
+  const e = _authErr || '';
+  let title = 'Hatalı şifre', body = 'Girdiğiniz şifre yanlış.';
+  if(/network|timeout/i.test(e)){ title = 'Giriş yapılamadı'; body = 'Bağlantı sorunu. Firebase girişi için internet gerekir; tekrar dene.'; }
+  else if(/sdk-unavailable/.test(e)){ title = 'Giriş yapılamadı'; body = 'Firebase giriş modülü yüklenemedi. Bağlantını kontrol edip tekrar dene.'; }
+  else if(/operation-not-allowed|admin-restricted/i.test(e)){ title = 'Giriş yapılamadı'; body = 'Firebase\'de e-posta/şifre girişi kapalı görünüyor. Eski şifreyle girebilir ya da Firebase Console\'da açabilirsin.'; }
+  else if(/too-many/i.test(e)){ title = 'Giriş yapılamadı'; body = 'Çok fazla deneme yapıldı. Biraz bekleyip tekrar dene.'; }
+  uiAlert(title, body);
+}
+function adminLogoutFb(){
+  if(!_adminFb) return;
+  _adminFb = false;
+  try{ if(_auth) _auth.signOut().then(function(){}, function(){}); }catch(e){}
+}
+function verParts(v){ return String(v || '').split('.').map(function(x){ return parseInt(x, 10) || 0; }); }
+function verGE(a, b){
+  const A = verParts(a), B = verParts(b);
+  for(let i = 0; i < 3; i++){ if((A[i] || 0) !== (B[i] || 0)) return (A[i] || 0) > (B[i] || 0); }
+  return true;
+}
+function secReadiness(){
+  const M = participantCount();
+  const R = { total:0, ver:0, au:0, noVer:[], noAu:[], never:[] };
+  for(let i = 0; i < M; i++){
+    if(isPlaceholder(i) || isInactive(i) || isManuel(i)) continue;
+    R.total++;
+    const e = state.visits && state.visits[i];
+    const nm = liveName(i);
+    if(!e){ R.never.push(nm); continue; }
+    if(e.v && verGE(e.v, '1.34.0')){
+      R.ver++;
+      if(e.au) R.au++; else R.noAu.push(nm);
+    } else { R.noVer.push(nm); }
+  }
+  return R;
+}
+function secHint(code){
+  if(/operation-not-allowed|admin-restricted/i.test(code)) return 'Firebase Console\'da bu giriş yöntemi kapalı (Authentication → Sign-in method).';
+  if(/network|timeout/i.test(code)) return 'Ağ hatası.';
+  if(/sdk-unavailable/.test(code)) return 'Giriş modülü yüklenemedi.';
+  return '';
+}
+function showSecurityStatus(){
+  if(!isAdmin) return;
+  const R = secReadiness();
+  const flag = !!window.__REMOTE_AUTH;
+  const sdk = (typeof firebase !== 'undefined' && typeof firebase.auth === 'function');
+  const cu = (_auth && _auth.currentUser) || _authUser;
+  const sess = cu ? (cu.isAnonymous ? 'anonim' : 'yönetici') : 'yok';
+  const row = function(k, v, cls){ return '<div class="sec-row"><span class="sec-k">' + k + '</span><span class="sec-v ' + (cls || '') + '">' + v + '</span></div>'; };
+  let h = '<div class="sec-list">';
+  h += row('Uygulama sürümü', 'V' + APP_VERSION);
+  h += row('Giriş modu (sürüm.json)', flag ? 'açık' : 'kapalı', flag ? 'sec-ok' : '');
+  h += row('Firebase giriş modülü', sdk ? 'yüklü' : 'yüklenmedi', sdk ? 'sec-ok' : '');
+  h += row('Bu cihazın oturumu', sess, cu ? 'sec-ok' : (flag ? 'sec-bad' : ''));
+  if(_authErr){ const hint = secHint(_authErr); h += row('Son oturum hatası', escAttr(_authErr) + (hint ? '<br><small>' + escAttr(hint) + '</small>' : ''), 'sec-bad'); }
+  h += row('Yönetici girişi', _adminFb ? 'Firebase hesabı' : 'eski şifre', _adminFb ? 'sec-ok' : 'sec-warn');
+  if(cu && !cu.isAnonymous){
+    h += row('Yönetici UID', '<span style="font-size:12px;">' + escAttr(cu.uid) + '</span>');
+    h += '<button class="btn admin-add" data-action="sec-copy-uid" style="margin-top:2px;">📋 UID\'yi kopyala</button>';
+  }
+  h += row('Güncel sürüm (V1.34+)', R.ver + ' / ' + R.total, R.noVer.length ? 'sec-warn' : 'sec-ok');
+  if(R.noVer.length) h += '<div class="sec-names">Eski sürümde: ' + R.noVer.map(escAttr).join(', ') + '</div>';
+  if(R.never.length) h += '<div class="sec-names">Kaydı yok (uygulamayı hiç açmadıysa sorun değil): ' + R.never.map(escAttr).join(', ') + '</div>';
+  if(flag){
+    h += row('Oturumu açık', R.au + ' / ' + R.ver, R.noAu.length ? 'sec-warn' : 'sec-ok');
+    if(R.noAu.length) h += '<div class="sec-names">Oturumsuz: ' + R.noAu.map(escAttr).join(', ') + '</div>';
+  }
+  let next;
+  if(!flag){
+    next = R.noVer.length
+      ? 'Eski sürümde görünenler uygulamayı bir kez açınca güncellenir. Hepsi güncel olunca sürüm.json\'a "auth":1 ekleyip yükle.'
+      : 'Bilinen herkes güncel. Sıradaki adım: sürüm.json\'a "auth":1 ekleyip yükle.';
+  } else {
+    next = (R.noVer.length || R.noAu.length)
+      ? 'Eksik oturumlar, kişiler uygulamayı bir kez açınca tamamlanır.'
+      : 'Bilinen herkesin oturumu açık. Kuralları yayınlayabilirsin.';
+  }
+  h += '<div class="sec-names" style="color:var(--text);">➡️ ' + escAttr(next) + '</div>';
+  h += '</div>';
+  h += '<button class="btn admin-add" data-action="sec-test">🧪 Yazma testi</button>'
+     + '<button class="btn admin-add" data-action="sec-refresh" style="margin-top:6px;">🔄 Yenile</button>'
+     + '<div id="secTestOut" class="sec-out" style="margin-top:8px;">Yönetici yolu, yönetici oturumunda ✅ olur; anonim oturumda kurallar sıkıyken ❌ olması beklenir.</div>';
+  uiConfirm({ wide:true, title:'🔐 Güvenlik Durumu', body:h, okText:'Kapat', hideCancel:true });
+}
+function secTest(){
+  const out = document.getElementById('secTestOut');
+  if(!out) return;
+  if(!useFirebase){ out.textContent = 'Yerel modda test yok.'; return; }
+  out.textContent = '⏳ Test ediliyor…';
+  const cu = (_auth && _auth.currentUser) || _authUser;
+  const sess = cu ? (cu.isAnonymous ? 'anonim' : 'yönetici') : 'oturumsuz';
+  const res = [];
+  function step(label, p){
+    return p.then(function(){ res.push('✅ ' + label); },
+                  function(e){ res.push('❌ ' + label + ' (' + (isPermDenied(e) ? 'izin yok' : errCode(e)) + ')'); });
+  }
+  const me = myIdentity();
+  const jobs = [];
+  if(me) jobs.push(step('Katılımcı yazması (ziyaret kaydı)', fbRootQuiet().update({ ['visits/' + me.idx + '/t']: firebase.database.ServerValue.TIMESTAMP })));
+  else res.push('➖ Katılımcı yazması: kimlik seçili değil');
+  jobs.push(step('Yönetici yazması (_selftest)', fbRootQuiet().update({ '_selftest': Date.now() }).then(function(){ return fbRootQuiet().update({ '_selftest': null }); })));
+  Promise.all(jobs).then(function(){ out.innerHTML = 'Oturum: <b>' + sess + '</b><br>' + res.map(escAttr).join('<br>'); });
+}
 function openAdmin(){
   if(isAdmin){ initAdminRows(); showAdminPanel(); return; }
   uiConfirm({
@@ -1249,8 +1568,10 @@ function openAdmin(){
     onOk:function(){
       const el = document.getElementById('adminPass');
       const v = el ? el.value : '';
-      if(v === ADMIN_PASS){ isAdmin = true; render(); initAdminRows(); showAdminPanel(); }
-      else { uiAlert('Hatalı şifre', 'Girdiğiniz şifre yanlış.'); }
+      adminLogin(v, function(ok){
+        if(ok){ isAdmin = true; render(); initAdminRows(); showAdminPanel(); }
+        else { adminFailAlert(); }
+      });
     }
   });
   setTimeout(function(){ const el = document.getElementById('adminPass'); if(el) el.focus(); }, 60);
@@ -1263,8 +1584,10 @@ function dahaLogin(){
     onOk:function(){
       const el = document.getElementById('adminPass');
       const v = el ? el.value : '';
-      if(v === ADMIN_PASS){ isAdmin = true; render(); }
-      else { uiAlert('Hatalı şifre', 'Girdiğiniz şifre yanlış.'); }
+      adminLogin(v, function(ok){
+        if(ok){ isAdmin = true; render(); }
+        else { adminFailAlert(); }
+      });
     }
   });
   setTimeout(function(){ const el = document.getElementById('adminPass'); if(el) el.focus(); }, 60);
@@ -1626,7 +1949,7 @@ function doHandover(i, newName){
     u['photos/' + i] = null;
     u['visits/' + i] = null;
     u['handovers/' + t] = rec;
-    fbRoot().update(u).then(done, function(){ uiAlert('Yazılamadı', 'Devir kaydedilemedi, hiçbir şey değişmedi. Bağlantını kontrol edip tekrar dene.'); });
+    fbRootQuiet().update(u).then(done, function(){ uiAlert('Yazılamadı', 'Devir kaydedilemedi, hiçbir şey değişmedi. Bağlantını kontrol edip tekrar dene.'); });
   } else {
     state.readers = state.readers || {}; state.snapshots = state.snapshots || {}; state.names = state.names || {};
     p.fix.forEach(function(x){ if(!state.readers[x[0]]) state.readers[x[0]] = {}; state.readers[x[0]][x[1]] = X; });
@@ -2252,12 +2575,13 @@ function onBackupFile(inp){
 }
 function restoreFromData(data, why){
   if(staleGuard()) return;
+  stripIpDeep(data);
   autoBackup(why);
   if(useFirebase){
     const u = {};
     BACKUP_CORE_KEYS.forEach(function(k){ u[k] = (data[k] !== undefined) ? data[k] : null; });
     ['photos','visits','broadcast'].forEach(function(k){ if(data[k] !== undefined) u[k] = data[k]; });
-    fbRoot().update(u).then(function(){ uiAlert('✓ Geri yüklendi', 'Veriler yedekten yüklendi.'); },
+    fbRootQuiet().update(u).then(function(){ uiAlert('✓ Geri yüklendi', 'Veriler yedekten yüklendi.'); },
       function(){ uiAlert('Yazılamadı', 'Geri yükleme başarısız oldu. Bağlantını kontrol edip tekrar dene.'); });
   } else {
     applySnap(data); save();
@@ -3294,6 +3618,7 @@ function dahaHTML(){
     { icon:'🤝', label:'Gönüllü & Boşta Cüzler', sub:'Havuzdaki ve ekstra cüzleri yönet', action:'volcuz' },
     { icon:'📋', label:'Kayıt Defteri', sub:'Kim, ne zaman, hangi cüzü işaretledi', action:'showlog' },
     { icon:'👀', label:'Ziyaret Kayıtları', sub:'Kim uygulamayı en son ne zaman açtı', action:'showvisits' },
+    { icon:'🔐', label:'Güvenlik Durumu', sub:'Giriş altyapısı, güncelleme durumu, yazma testi', action:'secstatus' },
     { icon:'💾', label:'Yedek & Geri Yükle', sub:'Verileri indir, yedekten geri yükle, anlık yedekler', action:'backup' },
     { icon:'🖨️', label:'Aylık Özet Bülteni', sub:'Yazdırılabilir/paylaşılabilir aile bülteni', action:'bulletin' },
     { icon:'📢', label:'Herkese Hatırlatma Gönder', sub:'Süre dolmadan uygulama içi duyuru + bildirim', action:'broadcast-send' },
@@ -3524,9 +3849,8 @@ function deviceLabel(){
   return os + (br ? (' · ' + br) : '') + model;
 }
 let _city = '';
-let _ip = '';
 function detectCityOnce(){
-  if(_city || _ip) return;
+  if(_city) return;
   try{
     const ctl = ('AbortController' in window) ? new AbortController() : null;
     if(ctl) setTimeout(function(){ try{ ctl.abort(); }catch(e){} }, 4000);
@@ -3535,7 +3859,6 @@ function detectCityOnce(){
       .then(function(d){
         if(d && d.success !== false){
           _city = [d.city, d.region, d.country].filter(Boolean).join(', ');
-          _ip = d.ip || '';
         }
       })
       .catch(function(){});
@@ -3577,10 +3900,13 @@ function sendBroadcast(){
     }
   });
 }
+let _visitAu = null;
 function recordVisit(){
   const me = myIdentity();
   if(!me) return;
-  const entry = { name: me.name, dev: deviceLabel(), city: (_city || ''), ip: (_ip || '') };
+  const au = authCode(); _visitAu = au;
+  const entry = { name: me.name, dev: deviceLabel(), city: (_city || ''), v: APP_VERSION };
+  if(au) entry.au = au;
   if(useFirebase){
     entry.t = firebase.database.ServerValue.TIMESTAMP;
     fbRoot().update({ ['visits/'+me.idx]: entry });
@@ -3724,7 +4050,7 @@ function buildVisitLog(){
   for(const idxStr in v){
     const e = v[idxStr];
     if(!e) continue;
-    arr.push({ name: e.name || '?', t: e.t || null, dev: e.dev || '', city: e.city || '', ip: e.ip || '' });
+    arr.push({ name: e.name || '?', t: e.t || null, dev: e.dev || '', city: e.city || '' });
   }
   arr.sort(function(a,b){ return (b.t||0) - (a.t||0); });
   return arr;
@@ -3738,7 +4064,6 @@ function showVisitLog(){
     let meta = fmtTime(e.t);
     if(e.dev)  meta += ' · 📱 ' + escAttr(e.dev);
     if(e.city) meta += ' · 📍 ' + escAttr(e.city);
-    if(e.ip)   meta += ' · 🌐 ' + escAttr(e.ip);
     rows += '<div class="lg-row"><div class="lg-top"><span class="lg-name">'+escAttr(e.name)+'</span></div>'
           + '<div class="lg-bot">'+meta+'</div></div>';
   });
@@ -3761,7 +4086,7 @@ function buildLog(){
       const t = (state.times && state.times[h] && state.times[h][c]) || null;
       const m = (state.meta && state.meta[h] && state.meta[h][c]) || null;
       arr.push({ act:'ok', name: readerName(h, c), h:h, cuz:c, t:t,
-                 dev: m ? (m.dev||'') : '', city: m ? (m.city||'') : '', ip: m ? (m.ip||'') : '', by: m ? (m.by||'') : '', ver: m ? (m.ver||'') : '' });
+                 dev: m ? (m.dev||'') : '', city: m ? (m.city||'') : '', by: m ? (m.by||'') : '', ver: m ? (m.ver||'') : '' });
     }
     const rl = (state.releases && state.releases[h]) || {};
     for(const cstr in rl){
@@ -3791,7 +4116,6 @@ function showLog(){
     let meta = fmtTime(e.t);
     if(e.dev)  meta += ' · 📱 ' + escAttr(e.dev);
     if(e.city) meta += ' · 📍 ' + escAttr(e.city);
-    if(e.ip)   meta += ' · 🌐 ' + escAttr(e.ip);
     if(e.ver)  meta += ' · 🏷️ v' + escAttr(e.ver);
     const byLine = (e.by && e.by !== e.name)
       ? '<div class="lg-by">✍️ işaretleyen: '+escAttr(e.by)+'</div>' : '';
@@ -3977,12 +4301,12 @@ function toggle(h,cuz){
         const me = myIdentity();
         const ei = effectiveIndex(cuz, h);
         const lockName = me ? me.name : (isPlaceholder(ei) ? readerName(h, cuz) : liveName(ei));
-        const meta = { dev: deviceLabel(), city: (_city || ''), ip: (_ip || ''), by: (me ? me.name : ''), ver: APP_VERSION };
+        const meta = { dev: deviceLabel(), city: (_city || ''), by: (me ? me.name : ''), ver: APP_VERSION };
         if(useFirebase){
           const u = {};
           if(willRead){
             u['done/'+h+'/'+cuz] = true; u['readers/'+h+'/'+cuz] = lockName; u['times/'+h+'/'+cuz] = firebase.database.ServerValue.TIMESTAMP;
-            u['meta/'+h+'/'+cuz] = { dev: meta.dev, city: meta.city, ip: meta.ip, by: meta.by, ver: meta.ver, t: firebase.database.ServerValue.TIMESTAMP };
+            u['meta/'+h+'/'+cuz] = { dev: meta.dev, city: meta.city, by: meta.by, ver: meta.ver, t: firebase.database.ServerValue.TIMESTAMP };
           } else {
             u['done/'+h+'/'+cuz] = null; u['readers/'+h+'/'+cuz] = null; u['times/'+h+'/'+cuz] = null; u['meta/'+h+'/'+cuz] = null;
           }
@@ -3993,7 +4317,7 @@ function toggle(h,cuz){
           if(!state.readers[h]) state.readers[h] = {};
           if(!state.times[h]) state.times[h] = {};
           if(!state.meta[h]) state.meta[h] = {};
-          if(willRead){ state.readers[h][cuz] = lockName; state.times[h][cuz] = Date.now(); state.meta[h][cuz] = { dev:meta.dev, city:meta.city, ip:meta.ip, by:meta.by, ver:meta.ver, t:Date.now() }; }
+          if(willRead){ state.readers[h][cuz] = lockName; state.times[h][cuz] = Date.now(); state.meta[h][cuz] = { dev:meta.dev, city:meta.city, by:meta.by, ver:meta.ver, t:Date.now() }; }
           else { delete state.readers[h][cuz]; delete state.times[h][cuz]; delete state.meta[h][cuz]; }
           save(); render(); detectCompletions();
         }
@@ -4428,7 +4752,7 @@ function doAddFullSeason(start, to){
   activeHatim = start + 1;
   window.scrollTo(0,0);
   if(useFirebase){
-    const pr = fbPath('meta/hatimCount').set(to);
+    const pr = fbPathQuiet('meta/hatimCount').set(to);
     if(pr && pr.catch) pr.catch(function(){ uiAlert('Eklenemedi', 'Bağlantıyı kontrol edip tekrar dene.'); });
   } else { state.hatimCount = to; save(); render(); }
 }
@@ -4507,10 +4831,11 @@ app.addEventListener('click', e=>{
     else if(a === 'share-my-cuz'){ shareMyCuzWhatsApp(); }
     else if(a === 'showlog'){ showLog(); }
     else if(a === 'showvisits'){ showVisitLog(); }
+    else if(a === 'secstatus'){ showSecurityStatus(); }
     else if(a === 'bulletin'){ showBulletinPicker(); }
     else if(a === 'broadcast-send'){ sendBroadcast(); }
     else if(a === 'volcuz'){ showVolunteerCuz(); }
-    else if(a === 'admin-logout'){ isAdmin = false; render(); }
+    else if(a === 'admin-logout'){ isAdmin = false; render(); adminLogoutFb(); }
     else if(a === 'reassign'){ _volReturn = false; reassign(h, +btn.dataset.cuz); }
     else if(a === 'profile'){ showProfile(btn.dataset.name); }
     else if(a === 'printpdf'){ printHatim(h); }
@@ -4579,6 +4904,7 @@ if(useFirebase){
   try{
     firebase.initializeApp(firebaseConfig);
     db = firebase.database();
+    maybeStartAuth();
     db.ref('.info/connected').on('value', s=>{ _connected = !!s.val(); if(_connected) _everConnected = true; refreshStatus(); });
     const _cached = loadCachedSnap();
     if(_cached){ _fromCache = true; try{ applySnap(_cached.v, true); }catch(e){ _fromCache = false; } refreshStatus(); }
