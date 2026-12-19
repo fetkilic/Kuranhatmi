@@ -388,17 +388,8 @@
   .row.locked{opacity:.5;}
   .row.locked .check{border-color:var(--line);}
   .lockmark{font-size:12px;opacity:.8;}
-  .btn.wa-rem{background:#0b3d2e;border-color:#1f7a55;color:#9ff0c4;margin-top:8px;}
-  .btn.wa-rem:hover{background:#0e4a37;}
-  .btn.wa-start{background:#2a2013;border-color:#5a4a26;color:#f0e2b8;}
-  .btn.wa-start:hover{background:#33270f;}
   .share-row{display:flex;gap:8px;margin-top:14px;}
   .mini .share-row .btn{flex:1 1 0;min-width:0;width:auto;margin-top:0;padding:11px 10px;text-align:center;}
-  .rem-list{display:flex;flex-direction:column;gap:6px;max-height:42vh;overflow-y:auto;padding-right:4px;margin-bottom:14px;}
-  .rem-row{display:flex;align-items:center;justify-content:space-between;gap:12px;
-    background:var(--bg2);border:1px solid var(--line);border-radius:9px;padding:9px 12px;}
-  .rem-name{font-weight:700;color:var(--text);font-size:14px;}
-  .rem-cuz{color:#e6c877;font-size:12.5px;font-weight:700;}
   .app-version{text-align:center;color:var(--muted);opacity:.55;font-size:11px;
     letter-spacing:.5px;padding:6px 0 16px;}
 
@@ -637,7 +628,7 @@
   <div id="app"><div class="skel" aria-hidden="true"><div class="skel-bar"></div><div class="skel-card"></div><div class="skel-card"></div><div class="skel-card"></div></div></div>
 
   <footer>Bir cüzü "okundu" işaretlemek için karta dokunun. Her yeni hatimde okuyucuların cüzü bir ileri kayar. Firebase bağlıyken işaretlemeler tüm aileyle gerçek zamanlı paylaşılır.</footer>
-  <div class="app-version">V1.32.0</div>
+  <div class="app-version">V1.32.1</div>
 </div>
 
 <input type="file" id="photoInput" accept="image/*" style="display:none;" onchange="onPhotoSelected(this)">
@@ -679,7 +670,7 @@
 <script src="https://www.gstatic.com/firebasejs/12.15.0/firebase-database-compat.js"></script>
 <script>
 /* ---- Sürüm & otomatik güncelleme ---- */
-const APP_VERSION = '1.32.0';
+const APP_VERSION = '1.32.1';
 (function(){
   try{
     const vEl = document.querySelector('.app-version');
@@ -776,11 +767,6 @@ function assignedIndex(c, h){
     }
   }
   return null;
-}
-
-function nameFor(i, h){
-  if(state.snapshots && state.snapshots[h] && state.snapshots[h][i] != null) return state.snapshots[h][i];
-  return liveName(i);
 }
 
 function isPlaceholder(i){ return !!(state.placeholder && state.placeholder[i]); }
@@ -1198,7 +1184,6 @@ modal.addEventListener('click', function(e){
       }, 60);
       return;
     }
-    if(a === 'rem-img'){ shareRemindImage(+b.dataset.h); return; }
     if(a === 'set-identity'){ setIdentity(+b.dataset.i); closeModal(); return; }
     if(a === 'clear-identity'){ clearIdentity(); closeModal(); return; }
     if(a === 'cal-google'){ openGoogleCal(+b.dataset.h); return; }
@@ -2248,12 +2233,10 @@ function sectionHTML(h){
     + '<span class="mini-left">'+left+' kaldı</span><span class="mini-pct">%'+pct+'</span></div>'
     + '<div class="bar"><div class="bar-fill" style="width:'+pct+'%"></div></div>'
     + '<div class="share-row">'
-    + '<button class="btn wa-start" data-action="sharestart" data-h="'+h+'">🌙 Başlangıç mesajı</button>'
     + '<button class="btn wa" data-action="share" data-h="'+h+'">📲 WhatsApp\'ta paylaş</button>'
     + '</div>'
     + (openCuzList(h).length ? '<button class="btn open-ann" data-action="openann" data-h="'+h+'">🙋 Boşta cüz duyur ('+openCuzList(h).length+')</button>' : '')
     + (read === 30 ? '<button class="btn pdf" data-action="printpdf" data-h="'+h+'">🖨️ PDF Cetveli</button>' : '')
-    + (isAdmin ? '<button class="btn wa-rem" data-action="remind" data-h="'+h+'">🔔 Okumayanlara hatırlat</button>' : '')
     + '</div>'
     + banner + '</section>';
 }
@@ -2509,114 +2492,6 @@ async function printHatim(h){
     if(ld) ld.classList.remove('on');
     uiAlert('PDF oluşturulamadı', 'PDF hazırlanırken sorun oluştu. İnternet bağlantını kontrol edip tekrar dener misin?');
   }
-}
-
-async function ensureH2C(){
-  if(typeof html2canvas === 'undefined'){
-    await loadScript('https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js');
-  }
-}
-function buildRemindImage(h){
-  const rows = [];
-  for(let c = 1; c <= 30; c++){
-    if(isDone(h, c)) continue;
-    const i = effectiveIndex(c, h);
-    if(i == null) continue;
-    rows.push({ i:i, c:c });
-  }
-  const byIdx = {};
-  rows.forEach(function(r){ (byIdx[r.i] = byIdx[r.i] || []).push(r.c); });
-  const idxs = Object.keys(byIdx).map(Number).sort(function(a,b){ return a-b; });
-  let list = '';
-  idxs.forEach(function(i, n){
-    const bg = (n % 2 === 0) ? '#ffffff' : '#f5efe0';
-    list += '<div style="display:flex;align-items:center;justify-content:space-between;gap:18px;'
-          + 'padding:14px 20px;background:'+bg+';border-bottom:1px solid #e2d6b6;">'
-          + '<span style="font-size:24px;font-weight:700;color:#2a1e14;">'+escAttr(nameFor(i, h))+'</span>'
-          + '<span style="font-size:23px;font-weight:800;color:#c2600f;white-space:nowrap;">'+byIdx[i].sort(function(a,b){return a-b;}).join(', ')+'. cüz</span>'
-          + '</div>';
-  });
-  const el = document.createElement('div');
-  el.style.cssText = 'position:fixed;left:-20000px;top:0;width:900px;background:#efe6cf;padding:26px;'
-    + 'box-sizing:border-box;font-family:Arial,Helvetica,sans-serif;';
-  el.innerHTML =
-      '<div style="border:3px solid #b8860b;padding:6px;">'
-    +   '<div style="background:#fffdf6;border:1px solid #cdb676;padding:26px 22px 20px;">'
-    +     '<div style="text-align:center;font-family:Georgia,serif;font-size:36px;font-weight:800;color:#5c3420;letter-spacing:.5px;">🌙 '+h+'. Hatim hatırlatma</div>'
-    +     '<div style="width:150px;height:3px;background:#b8860b;margin:14px auto 16px;border-radius:2px;"></div>'
-    +     '<div style="text-align:center;font-size:21px;color:#5a4636;margin-bottom:18px;">'+h+'. hatimde aşağıdaki cüzler henüz okunmadı</div>'
-    +     '<div style="border:1px solid #d8c9a0;border-bottom:none;border-radius:10px;overflow:hidden;">'+list+'</div>'
-    +     '<div style="text-align:center;font-size:19px;color:#5a4636;margin-top:20px;line-height:1.5;">Müsait olduğunuzda okuyup işaretleyebilir misiniz?<br>'
-    +       'Hatim duası <b style="color:#5c3420;">'+hatimDate(h)+'</b> akşamı yapılacaktır inşallah.</div>'
-    +     '<div style="text-align:center;font-size:18px;color:#9a7b1e;margin-top:14px;font-weight:700;">Allah razı olsun 🤲</div>'
-    +   '</div>'
-    + '</div>';
-  return el;
-}
-async function shareRemindImage(h){
-  const ld = document.getElementById('pdfLoading');
-  if(ld){ ld.querySelector('span:last-child').textContent = 'Görsel hazırlanıyor…'; ld.classList.add('on'); }
-  try{
-    await ensureH2C();
-    const tpl = buildRemindImage(h);
-    document.body.appendChild(tpl);
-    const canvas = await html2canvas(tpl, { scale:2, backgroundColor:'#efe6cf', logging:false, useCORS:true });
-    if(tpl.parentNode) tpl.parentNode.removeChild(tpl);
-    const blob = await new Promise(function(res){ canvas.toBlob(res, 'image/png'); });
-    if(ld) ld.classList.remove('on');
-    if(!blob){ uiAlert('Görsel oluşturulamadı', 'Tekrar dener misin?'); return; }
-    const fname = h + '.Hatim-hatirlatma.png';
-    const file = new File([blob], fname, { type:'image/png' });
-    if(navigator.canShare && navigator.canShare({ files:[file] })){
-      try{
-        await navigator.share({ files:[file], title:h+'. Hatim hatırlatma', text:location.href });
-        return;
-      }catch(err){ if(err && err.name === 'AbortError') return; }
-    }
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a'); a.href = url; a.download = fname;
-    document.body.appendChild(a); a.click(); a.remove();
-    setTimeout(function(){ URL.revokeObjectURL(url); }, 5000);
-  }catch(e){
-    if(ld) ld.classList.remove('on');
-    uiAlert('Görsel oluşturulamadı', 'Görsel hazırlanırken sorun oluştu. İnternet bağlantını kontrol edip tekrar dener misin?');
-  }
-}
-
-function remindUnread(h){
-  const byIdx = {};
-  for(let c = 1; c <= 30; c++){
-    if(isDone(h, c)) continue;
-    const i = effectiveIndex(c, h);
-    if(i == null) continue;
-    (byIdx[i] = byIdx[i] || []).push(c);
-  }
-  const idxs = Object.keys(byIdx).map(Number).sort(function(a,b){ return a-b; });
-  if(idxs.length === 0){ uiAlert(h+'. Hatim', 'Tüm cüzler okunmuş 🎉 Hatırlatılacak kimse yok.'); return; }
-
-  let preview = '';
-  let msg = '🌙 ' + h + '. Hatim hatırlatma\n\n'
-          + h + '.hatimde aşağıdaki cüzler henüz okunmadı:\n\n';
-  idxs.forEach(function(i){
-    const nm = nameFor(i, h);
-    const cuzList = byIdx[i].sort(function(a,b){ return a-b; });
-    msg += '• ' + nm + ' → ' + cuzList.join(', ') + '. cüz\n';
-    preview += '<div class="rem-row"><span class="rem-name">'+escAttr(nm)+'</span>'
-             + '<span class="rem-cuz">'+cuzList.join(', ')+'. cüz</span></div>';
-  });
-  msg += '\nMüsait olduğunuzda okuyup işaretleyebilir misiniz? Hatim duası ' + hatimDate(h) + ' akşamı yapılacaktır inşallah.\n\n'
-       + 'Allah razı olsun 🤲\n' + location.href;
-
-  const url = 'https://wa.me/?text=' + encodeURIComponent(msg);
-  uiConfirm({
-    wide:true,
-    title:'🔔 Hatırlat · '+h+'. Hatim',
-    body:'<div class="admin-note">Okunmayan cüzler aşağıda. Metin olarak ya da bu listenin görseli olarak WhatsApp’ta paylaşabilirsiniz.</div>'
-        +'<div class="rem-list">'+preview+'</div>'
-        +'<a class="btn wa" style="text-decoration:none;display:block;text-align:center;margin-top:4px" href="'+url+'" target="_blank" rel="noopener">📲 Metin olarak paylaş</a>'
-        +'<button class="btn wa-start" data-action="rem-img" data-h="'+h+'" style="display:block;width:100%;margin-top:8px;">🖼️ Görsel olarak paylaş</button>',
-    okText:'Kapat', hideCancel:true
-  });
 }
 
 function showProfile(name){
@@ -4361,17 +4236,6 @@ function statusSharedFollowUp(){
   });
 }
 
-function startText(h){
-  let t = "🌙 " + h + ". HATİM BAŞLADI (" + sezonTag(h) + ")\n";
-  t += "Merhum HAFIZ HALİL KILIÇ (Hacıbabamız) ruhuna\n\n";
-  t += "Yeni hatmimize başladık. Cüzünüzü uygulamadan görüp okuyabilir ve okuduğunuzda işaretleyebilirsiniz.\n\n";
-  t += "🗓️ Hatim duası " + hatimDate(h) + " akşamı yapılacaktır inşallah.\nAllah kabul etsin 🤲\n";
-  t += "\n🔗 " + location.href;
-  return t;
-}
-function shareStart(h){
-  window.open("https://wa.me/?text=" + encodeURIComponent(startText(h)), "_blank");
-}
 function openAnnounce(h){
   const list = openCuzList(h);
   if(list.length === 0){ uiAlert(h+'. Hatim', 'Şu an boşta cüz yok.'); return; }
@@ -4502,7 +4366,6 @@ app.addEventListener('click', e=>{
     else if(a === 'hatim-picker'){ showHatimPicker(); }
     else if(a === 'del'){ removeHatim(h); }
     else if(a === 'share'){ shareWhatsApp(h); }
-    else if(a === 'sharestart'){ shareStart(h); }
     else if(a === 'openann'){ openAnnounce(h); }
     else if(a === 'admin'){ openAdmin(); }
     else if(a === 'daha-login'){ dahaLogin(); }
@@ -4517,7 +4380,6 @@ app.addEventListener('click', e=>{
     else if(a === 'admin-logout'){ isAdmin = false; render(); }
     else if(a === 'reassign'){ _volReturn = false; reassign(h, +btn.dataset.cuz); }
     else if(a === 'profile'){ showProfile(btn.dataset.name); }
-    else if(a === 'remind'){ remindUnread(h); }
     else if(a === 'printpdf'){ printHatim(h); }
     else if(a === 'notif'){ requestNotif(); }
     else if(a === 'calendar'){ addToCalendar(h); }
