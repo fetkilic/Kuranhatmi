@@ -646,7 +646,7 @@
   <div id="app"><div class="skel" aria-hidden="true"><div class="skel-bar"></div><div class="skel-card"></div><div class="skel-card"></div><div class="skel-card"></div></div></div>
 
   <footer>Bir cüzü "okundu" işaretlemek için karta dokunun. Her yeni hatimde okuyucuların cüzü bir ileri kayar. Firebase bağlıyken işaretlemeler tüm aileyle gerçek zamanlı paylaşılır.</footer>
-  <div class="app-version">V1.34.0</div>
+  <div class="app-version">V1.35.0</div>
 </div>
 
 <input type="file" id="photoInput" accept="image/*" style="display:none;" onchange="onPhotoSelected(this)">
@@ -688,7 +688,7 @@
 <script src="https://www.gstatic.com/firebasejs/12.15.0/firebase-database-compat.js"></script>
 <script>
 /* ---- Sürüm & otomatik güncelleme ---- */
-const APP_VERSION = '1.34.0';
+const APP_VERSION = '1.35.0';
 (function(){
   try{
     const vEl = document.querySelector('.app-version');
@@ -723,7 +723,6 @@ const SECDE = {9:1,13:1,14:1,15:1,16:1,17:1,19:2,21:1,23:1,24:1,27:1,30:2};
 function personFor(c, h){ return (((c - h) % 30) + 30) % 30; }
 
 /* ---- Admin / isim sürümleme ---- */
-const ADMIN_PASS = "Hacibaba!";
 const ADMIN_EMAIL = "yonetici@example.com"; /* Firebase yönetici hesabı. Şifre kaynakta DEĞİL, Firebase'de tutulur. */
 let isAdmin = false;
 function escAttr(s){ return String(s).replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;'); }
@@ -1431,7 +1430,7 @@ function ensureAuth(){
   return Promise.race([work, new Promise(function(r){ setTimeout(function(){ r(false); }, 9000); })]);   // en geç 9 sn
 }
 function adminLogin(pw, done){
-  if(pw === ADMIN_PASS){ done(true, 'legacy'); return; }
+  if(!useFirebase){ done(!!pw, 'local'); return; }   /* veritabanı yoksa (yalnız yerel kopya) korunacak paylaşılan veri yok */
   _authErr = '';
   if(!pw){ done(false); return; }
   _adminBusy = true;
@@ -1460,7 +1459,7 @@ function adminFailAlert(){
   let title = 'Hatalı şifre', body = 'Girdiğiniz şifre yanlış.';
   if(/network|timeout/i.test(e)){ title = 'Giriş yapılamadı'; body = 'Bağlantı sorunu. Firebase girişi için internet gerekir; tekrar dene.'; }
   else if(/sdk-unavailable/.test(e)){ title = 'Giriş yapılamadı'; body = 'Firebase giriş modülü yüklenemedi. Bağlantını kontrol edip tekrar dene.'; }
-  else if(/operation-not-allowed|admin-restricted/i.test(e)){ title = 'Giriş yapılamadı'; body = 'Firebase\'de e-posta/şifre girişi kapalı görünüyor. Eski şifreyle girebilir ya da Firebase Console\'da açabilirsin.'; }
+  else if(/operation-not-allowed|admin-restricted/i.test(e)){ title = 'Giriş yapılamadı'; body = 'Firebase\'de e-posta/şifre girişi kapalı görünüyor. Firebase Console\'da Authentication → Sign-in method bölümünden Email/Password\'ü açman gerekiyor.'; }
   else if(/too-many/i.test(e)){ title = 'Giriş yapılamadı'; body = 'Çok fazla deneme yapıldı. Biraz bekleyip tekrar dene.'; }
   uiAlert(title, body);
 }
@@ -1511,7 +1510,7 @@ function showSecurityStatus(){
   h += row('Firebase giriş modülü', sdk ? 'yüklü' : 'yüklenmedi', sdk ? 'sec-ok' : '');
   h += row('Bu cihazın oturumu', sess, cu ? 'sec-ok' : (flag ? 'sec-bad' : ''));
   if(_authErr){ const hint = secHint(_authErr); h += row('Son oturum hatası', escAttr(_authErr) + (hint ? '<br><small>' + escAttr(hint) + '</small>' : ''), 'sec-bad'); }
-  h += row('Yönetici girişi', _adminFb ? 'Firebase hesabı' : 'eski şifre', _adminFb ? 'sec-ok' : 'sec-warn');
+  h += row('Yönetici girişi', _adminFb ? 'Firebase hesabı' : 'Firebase hesabı yok', _adminFb ? 'sec-ok' : 'sec-warn');
   if(cu && !cu.isAnonymous){
     h += row('Yönetici UID', '<span style="font-size:12px;">' + escAttr(cu.uid) + '</span>');
     h += '<button class="btn admin-add" data-action="sec-copy-uid" style="margin-top:2px;">📋 UID\'yi kopyala</button>';
@@ -1563,7 +1562,7 @@ function openAdmin(){
   if(isAdmin){ initAdminRows(); showAdminPanel(); return; }
   uiConfirm({
     title:'🔒 Admin Girişi',
-    body:'Yönetici şifresini girin:<br><br><input id="adminPass" type="password" class="admin-input" placeholder="Şifre" autocomplete="off">',
+    body:'Yönetici şifresini girin:<br><br><input id="adminPass" type="password" class="admin-input" placeholder="Şifre" autocomplete="current-password">',
     okText:'Giriş',
     onOk:function(){
       const el = document.getElementById('adminPass');
@@ -1579,7 +1578,7 @@ function openAdmin(){
 function dahaLogin(){
   uiConfirm({
     title:'🔒 Admin Girişi',
-    body:'Yönetici şifresini girin:<br><br><input id="adminPass" type="password" class="admin-input" placeholder="Şifre" autocomplete="off">',
+    body:'Yönetici şifresini girin:<br><br><input id="adminPass" type="password" class="admin-input" placeholder="Şifre" autocomplete="current-password">',
     okText:'Giriş',
     onOk:function(){
       const el = document.getElementById('adminPass');
