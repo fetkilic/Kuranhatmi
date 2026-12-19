@@ -129,7 +129,7 @@
   .mtile .m-st.open{color:#fcd34d;background:rgba(217,119,6,.18);border:1px solid #b45309;}
   .mtile .m-extra{font-size:9.5px;font-weight:800;color:var(--gold2);background:rgba(217,180,74,.16);
     border:1px solid #6a5528;border-radius:5px;padding:1px 6px;margin-top:3px;}
-  .mine-hint{text-align:center;color:var(--muted);font-size:12px;font-style:italic;margin-top:18px;}
+  .mine-hint{text-align:center;color:var(--muted);font-size:12px;font-style:italic;margin-top:18px;line-height:1.5;}
   .mine-replay{display:block;text-align:center;color:var(--muted);font-size:11.5px;margin-top:8px;text-decoration:underline;cursor:pointer;}
 
   /* Cüzlerim bağlamsal walkthrough (spot ışık + balon) */
@@ -179,6 +179,19 @@
   .hero-sub{font-size:12px;color:var(--muted);margin-top:5px;}
   .hero-btn{margin-top:12px;padding:10px;background:rgba(217,180,74,.15);border:1px solid var(--gold);
     border-radius:9px;color:var(--gold-2);font-weight:800;font-size:13px;text-align:center;}
+  /* V1.36 · Diyanet'te aç (📖) */
+  .hero-info{font-size:13px;font-weight:700;color:#d8c9a2;margin-top:8px;}
+  .hero-acts{display:flex;gap:8px;margin-top:12px;}
+  .hero-acts .hero-btn{flex:1;min-width:0;margin-top:0;display:flex;align-items:center;justify-content:center;min-height:44px;box-sizing:border-box;padding:0 8px;}
+  a.read-btn{flex:none;display:flex;align-items:center;justify-content:center;min-height:44px;box-sizing:border-box;padding:0 14px;
+    background:#241a10;border:1px solid #5a4a26;border-radius:9px;color:var(--text);font-weight:800;font-size:13px;text-decoration:none;}
+  a.read-btn:active{background:#2e2214;}
+  .tl-info{font-size:11px;color:#c9b88c;margin-top:3px;}
+  a.read-link{flex:none;width:44px;height:44px;margin:-6px -4px -6px 0;display:flex;align-items:center;justify-content:center;
+    text-decoration:none;-webkit-tap-highlight-color:transparent;}
+  a.read-link span{width:34px;height:34px;border-radius:50%;border:1px solid #5a4a26;background:rgba(217,180,74,.12);
+    display:flex;align-items:center;justify-content:center;font-size:16px;line-height:1;}
+  a.read-link:active span{background:rgba(217,180,74,.28);}
 
   /* Cüzlerim — okundu işaretleme mikro-etkileşimi (yukarı kayma + yeşile dönüş) */
   .cuz-anim{display:inline-block;color:var(--gold-2);}
@@ -646,7 +659,7 @@
   <div id="app"><div class="skel" aria-hidden="true"><div class="skel-bar"></div><div class="skel-card"></div><div class="skel-card"></div><div class="skel-card"></div></div></div>
 
   <footer>Bir cüzü "okundu" işaretlemek için karta dokunun. Her yeni hatimde okuyucuların cüzü bir ileri kayar. Firebase bağlıyken işaretlemeler tüm aileyle gerçek zamanlı paylaşılır.</footer>
-  <div class="app-version">V1.35.0</div>
+  <div class="app-version">V1.36.0</div>
 </div>
 
 <input type="file" id="photoInput" accept="image/*" style="display:none;" onchange="onPhotoSelected(this)">
@@ -688,7 +701,7 @@
 <script src="https://www.gstatic.com/firebasejs/12.15.0/firebase-database-compat.js"></script>
 <script>
 /* ---- Sürüm & otomatik güncelleme ---- */
-const APP_VERSION = '1.35.0';
+const APP_VERSION = '1.36.0';
 (function(){
   try{
     const vEl = document.querySelector('.app-version');
@@ -720,6 +733,51 @@ const names = [
 ];
 
 const SECDE = {9:1,13:1,14:1,15:1,16:1,17:1,19:2,21:1,23:1,24:1,27:1,30:2};
+/* ---- V1.36 · Cüzü Diyanet mushafında aç (📖) ---- */
+// Diyanet mushafındaki cüz başlangıçları (kuran.diyanet.gov.tr). Cüz sınırları ve sayfa numaraları Diyanet'in kendi bölümlemesidir.
+// f: başlangıç · t: bitiş · p: sayfa aralığı · u: Diyanet adresindeki sûre bölümü · a: başlangıç ayeti
+const CUZ_INFO = {
+  1:{f:"Fâtiha 1",t:"Bakara 141",p:"1–21",u:"fatiha-suresi-1",a:1},
+  2:{f:"Bakara 142",t:"252",p:"22–41",u:"bakara-suresi-2",a:142},
+  3:{f:"Bakara 253",t:"Âl-i İmrân 91",p:"42–61",u:"bakara-suresi-2",a:253},
+  4:{f:"Âl-i İmrân 92",t:"Nisâ 23",p:"62–81",u:"al-i-imran-suresi-3",a:92},
+  5:{f:"Nisâ 24",t:"147",p:"82–101",u:"nisa-suresi-4",a:24},
+  6:{f:"Nisâ 148",t:"Mâide 82",p:"102–121",u:"nisa-suresi-4",a:148},
+  7:{f:"Mâide 83",t:"En'âm 110",p:"122–141",u:"maide-suresi-5",a:83},
+  8:{f:"En'âm 111",t:"A'râf 87",p:"142–161",u:"enam-suresi-6",a:111},
+  9:{f:"A'râf 88",t:"Enfâl 40",p:"162–181",u:"araf-suresi-7",a:88},
+  10:{f:"Enfâl 41",t:"Tevbe 93",p:"182–201",u:"enfal-suresi-8",a:41},
+  11:{f:"Tevbe 94",t:"Hûd 5",p:"202–221",u:"tevbe-suresi-9",a:94},
+  12:{f:"Hûd 6",t:"Yûsuf 52",p:"222–241",u:"hud-suresi-11",a:6},
+  13:{f:"Yûsuf 53",t:"İbrâhîm 52",p:"242–261",u:"yusuf-suresi-12",a:53},
+  14:{f:"Hicr 1",t:"Nahl 128",p:"262–281",u:"hicr-suresi-15",a:1},
+  15:{f:"İsrâ 1",t:"Kehf 74",p:"282–301",u:"isra-suresi-17",a:1},
+  16:{f:"Kehf 75",t:"Tâhâ 135",p:"302–321",u:"kehf-suresi-18",a:75},
+  17:{f:"Enbiyâ 1",t:"Hac 78",p:"322–341",u:"enbiya-suresi-21",a:1},
+  18:{f:"Mü'minûn 1",t:"Furkân 20",p:"342–361",u:"muminun-suresi-23",a:1},
+  19:{f:"Furkân 21",t:"Neml 55",p:"362–381",u:"furkan-suresi-25",a:21},
+  20:{f:"Neml 56",t:"Ankebût 45",p:"382–401",u:"neml-suresi-27",a:56},
+  21:{f:"Ankebût 46",t:"Ahzâb 30",p:"402–421",u:"ankebut-suresi-29",a:46},
+  22:{f:"Ahzâb 31",t:"Yâsîn 27",p:"422–441",u:"ahzab-suresi-33",a:31},
+  23:{f:"Yâsîn 28",t:"Zümer 31",p:"442–461",u:"yasin-suresi-36",a:28},
+  24:{f:"Zümer 32",t:"Fussilet 46",p:"462–481",u:"zumer-suresi-39",a:32},
+  25:{f:"Fussilet 47",t:"Câsiye 32",p:"482–501",u:"fussilet-suresi-41",a:47},
+  26:{f:"Câsiye 33",t:"Zâriyât 30",p:"502–521",u:"casiye-suresi-45",a:33},
+  27:{f:"Zâriyât 31",t:"Hadîd 29",p:"522–541",u:"zariyat-suresi-51",a:31},
+  28:{f:"Mücâdele 1",t:"Tahrîm 12",p:"542–561",u:"mucadele-suresi-58",a:1},
+  29:{f:"Mülk 1",t:"Mürselât 50",p:"562–581",u:"mulk-suresi-67",a:1},
+  30:{f:"Nebe 1",t:"Nâs 6",p:"582–605",u:"nebe-suresi-78",a:1}
+};
+function cuzReadUrl(c){
+  const i = CUZ_INFO[c];
+  return i ? 'https://kuran.diyanet.gov.tr/mushaf/kuran-meal-1/'+i.u+'/ayet-'+i.a+'/diyanet-isleri-baskanligi-meali-1' : '';
+}
+function cuzInfoLine(c, short){
+  const i = CUZ_INFO[c];
+  return i ? i.f+' → '+i.t+' · '+(short ? 's. ' : 'Sayfa ')+i.p : '';
+}
+function cuzReadLabel(c){ return c+'. cüzü Diyanet mushafında aç'; }
+
 function personFor(c, h){ return (((c - h) % 30) + 30) % 30; }
 
 /* ---- Admin / isim sürümleme ---- */
@@ -3670,8 +3728,10 @@ function mineHTML(){
     heroHTML = '<div class="row hero-card'+(heroGlow?' '+heroGlow:'')+'"'+data+'>'
       + '<div class="hero-lbl">⏰ Sırada</div>'
       + '<div class="hero-cuz">'+hero.h+'. Hatim <span class="sezon-chip">'+sezonTag(hero.h)+'</span> · <span class="cuz-anim" id="heroCuzNum">'+hero.c+'</span>. Cüz'+(secN?' <span style="color:var(--sec);">۩'+(secN>=2?'2':'')+'</span>':'')+' '+heroExtra+'</div>'
+      + '<div class="hero-info">'+cuzInfoLine(hero.c)+'</div>'
       + '<div class="hero-sub">Son tarih: '+hatimDate(hero.h)+' · '+DEADLINE_LABEL+' TR'+(localTimeNote(hero.h)?' ('+localTimeNote(hero.h)+')':'')+' — '+daysLeftLabel(hero.h)+'</div>'
-      + (interactive ? '<div class="hero-btn">Okundu olarak işaretle</div>' : '')
+      + '<div class="hero-acts"><a class="read-btn" data-read="1" href="'+cuzReadUrl(hero.c)+'" target="_blank" rel="noopener noreferrer" aria-label="'+cuzReadLabel(hero.c)+'">📖 Oku</a>'
+      +   (interactive ? '<div class="hero-btn">Okundu olarak işaretle</div>' : '') + '</div>'
       + '</div>';
   } else {
     heroHTML = '<div class="row hero-card done-hero">'
@@ -3695,7 +3755,9 @@ function mineHTML(){
     return '<div class="row tl-item'+(it.done?' done':'')+(itGlow?' '+itGlow:'')+'"'+data+'>'
         + '<span class="tl-dot'+(it.done?' done':'')+'"></span>'
         + '<div class="tl-body"><div class="tl-h">'+it.h+'. Hatim <span class="sezon-chip sm">'+sezonTag(it.h)+'</span> · '+it.c+'. Cüz'+(secN?' <span style="color:var(--sec);">۩'+(secN>=2?'2':'')+'</span>':'')+' '+itExtra+'</div>'
-        + '<div class="tl-d">'+hatimDate(it.h)+'</div></div>'
+        + '<div class="tl-d">'+hatimDate(it.h)+'</div>'
+        + '<div class="tl-info">'+cuzInfoLine(it.c, true)+'</div></div>'
+        + '<a class="read-link" data-read="1" href="'+cuzReadUrl(it.c)+'" target="_blank" rel="noopener noreferrer" aria-label="'+cuzReadLabel(it.c)+'"><span>📖</span></a>'
         + st + '</div>';
   }
   restPending.forEach(function(it){ tl += tlItemHTML(it); });
@@ -3712,7 +3774,7 @@ function mineHTML(){
     + heroHTML
     + '<div class="tl-list">'+tl+'</div>'
     + doneSection
-    + '<div class="mine-hint">Sıradaki cüzün üstte. Bir satıra dokununca okundu olarak işaretlenir.</div>'
+    + '<div class="mine-hint">Sıradaki cüzün üstte. Bir satıra dokununca okundu olarak işaretlenir. 📖 ile cüzü Diyanet mushafında açarsın.</div>'
     + (isAdmin ? '<button class="btn admin-add" style="width:100%;margin-top:10px;" data-action="share-my-cuz">📲 '+escAttr(me.name)+'\'in cüzlerini WhatsApp\'tan paylaş</button>' : '')
     + '<div class="mine-replay" onclick="wtStart()">Nasıl çalışır? 🔄</div>'
     + '</section>';
@@ -3756,6 +3818,13 @@ function wtShowStep(idx){
   document.body.appendChild(tip);
   document.body.appendChild(skip);
 
+  // V1.36: hero kartı biraz uzadı — hedef ekran dışında ya da alt menünün arkasında kalacaksa önce görünür alana getir
+  if(!s.inModal){
+    try{
+      const r0 = target.getBoundingClientRect();
+      if(r0.bottom > window.innerHeight - 96 || r0.top < 8){ target.scrollIntoView({block:'center', behavior:'instant'}); }
+    }catch(e){}
+  }
   const r = target.getBoundingClientRect();
   hole.style.left = (r.left-6)+'px';
   hole.style.top = (r.top-6)+'px';
@@ -4805,6 +4874,7 @@ function doRemoveHatim(h){
 }
 
 app.addEventListener('click', e=>{
+  if(e.target.closest('a[data-read]')) return; // 📖 Diyanet bağlantısı: satır işaretlemesini tetiklemesin, tarayıcı bağlantıyı açsın
   const btn = e.target.closest('[data-action]');
   if(btn){
     const a = btn.dataset.action, h = +btn.dataset.h;
@@ -4873,6 +4943,7 @@ app.addEventListener('click', e=>{
 });
 app.addEventListener('keydown', e=>{
   if(e.key === 'Enter' || e.key === ' '){
+    if(e.target.closest('a[data-read]')) return;
     const row = e.target.closest('.row');
     if(row && row.dataset.h){ e.preventDefault(); toggle(+row.dataset.h, +row.dataset.cuz); }
   }
