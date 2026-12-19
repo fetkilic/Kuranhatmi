@@ -458,6 +458,12 @@
   .prof-date{color:var(--muted);font-size:12.5px;}
   .admin-row.off .admin-input{opacity:.5;text-decoration:line-through;}
   .admin-add{margin-top:12px;width:100%;border-style:dashed;color:#e6c877;border-color:#6b5427;}
+  .lk-list{display:flex;flex-direction:column;gap:6px;max-height:52vh;overflow-y:auto;padding-right:4px;}
+  .lk-row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:6px 10px;border:1px solid var(--line);border-radius:10px;background:var(--bg2);}
+  .lk-name{font-weight:700;font-size:14px;color:var(--text);min-width:0;overflow-wrap:anywhere;}
+  .lk-name small{font-weight:600;color:var(--muted);}
+  .lk-btns{display:flex;gap:6px;flex:none;}
+  .lk-btns .admin-flag{flex:none;min-width:46px;min-height:40px;font-size:17px;padding:4px 8px;}
   .admin-add:hover{border-color:#cc9a33;color:#f0e2b8;}
   .celebrate{font-size:15px;color:var(--text);line-height:1.65;}
   .celebrate b{color:#d9b44a;}
@@ -628,7 +634,7 @@
   <div id="app"><div class="skel" aria-hidden="true"><div class="skel-bar"></div><div class="skel-card"></div><div class="skel-card"></div><div class="skel-card"></div></div></div>
 
   <footer>Bir cüzü "okundu" işaretlemek için karta dokunun. Her yeni hatimde okuyucuların cüzü bir ileri kayar. Firebase bağlıyken işaretlemeler tüm aileyle gerçek zamanlı paylaşılır.</footer>
-  <div class="app-version">V1.32.1</div>
+  <div class="app-version">V1.33.0</div>
 </div>
 
 <input type="file" id="photoInput" accept="image/*" style="display:none;" onchange="onPhotoSelected(this)">
@@ -670,7 +676,7 @@
 <script src="https://www.gstatic.com/firebasejs/12.15.0/firebase-database-compat.js"></script>
 <script>
 /* ---- Sürüm & otomatik güncelleme ---- */
-const APP_VERSION = '1.32.1';
+const APP_VERSION = '1.33.0';
 (function(){
   try{
     const vEl = document.querySelector('.app-version');
@@ -1161,6 +1167,16 @@ modal.addEventListener('click', function(e){
     if(a === 'adm-transfer'){ showTransferPicker(); return; }
     if(a === 'adm-merge'){ syncAdminInputs(); showMergePicker(); return; }
     if(a === 'adm-handover'){ syncAdminInputs(); showHandoverPicker(); return; }
+    if(a === 'adm-links'){ syncAdminInputs(); showLinkList(); return; }
+    if(a === 'lk-share'){ window.open('https://wa.me/?text=' + encodeURIComponent(idLinkText(+b.dataset.ai)), '_blank'); return; }
+    if(a === 'lk-copy'){
+      const li = +b.dataset.ai, url = idLinkUrl(li);
+      copyText(url).then(function(ok){
+        if(ok){ b.textContent = '✓'; setTimeout(function(){ b.textContent = '📋'; }, 1400); }
+        else { uiConfirm({ title:'Bağlantı', body:'<div style="word-break:break-all;user-select:all;-webkit-user-select:all;">' + escAttr(url) + '</div>', okText:'Geri', hideCancel:true, onOk: showLinkList }); }
+      });
+      return;
+    }
     if(a === 'adm-add-manuel'){ syncAdminInputs(); adminRows.push({name:'Özel Kullanıcı', active:true, manuel:true}); showAdminPanel(); return; }
     if(a === 'adm-to-place'){ syncAdminInputs(); showToPlacePicker(); return; }
     if(a === 'adm-set-place'){ const i = +b.dataset.ai; if(adminRows[i]){ adminRows[i].placeholder = true; adminRows[i].volunteer = false; } showAdminPanel(); return; }
@@ -1184,8 +1200,8 @@ modal.addEventListener('click', function(e){
       }, 60);
       return;
     }
-    if(a === 'set-identity'){ setIdentity(+b.dataset.i); closeModal(); return; }
-    if(a === 'clear-identity'){ clearIdentity(); closeModal(); return; }
+    if(a === 'set-identity'){ stripIdLink(); setIdentity(+b.dataset.i); closeModal(); return; }
+    if(a === 'clear-identity'){ stripIdLink(); clearIdentity(); closeModal(); return; }
     if(a === 'cal-google'){ openGoogleCal(+b.dataset.h); return; }
     if(a === 'cal-ics'){ downloadIcs(+b.dataset.h); return; }
     if(a === 'cal-google-all'){ openGoogleCalAll(); return; }
@@ -1337,6 +1353,7 @@ function showAdminPanel(){
         +'<button class="btn admin-add" data-action="adm-transfer" style="background:#1a2e4d;border-color:#2f5aa8;color:#c9dcff;">🔀 Cüzleri Başka Kişiye Taşı</button>'
         +'<button class="btn admin-add" data-action="adm-merge" style="background:#2a1d3d;border-color:#7a4fb0;color:#e2d0ff;">🔗 Özel Kişiyle Birleştir</button>'
         +'<button class="btn admin-add" data-action="adm-handover" style="background:#0f3a2e;border-color:#1f8a6a;color:#c8f5e3;">🔁 Kişi Devri (ayrılanın yerine yeni kişi)</button>'
+        +'<button class="btn admin-add" data-action="adm-links" style="background:#1d3340;border-color:#3f86a8;color:#cdeeff;">🔗 Giriş Bağlantıları (kişiye özel)</button>'
         +'</div>',
     okText:'Kaydet',
     onOk:saveAdminParticipants
@@ -1503,16 +1520,18 @@ function hoLogRows(){
     return '<div class="lg-bot" style="margin-top:4px;">' + fmtTime(r.t) + ' · ' + ((+r.i) + 1) + '. sıra: ' + escAttr(r.from) + ' → ' + escAttr(r.to) + '</div>';
   }).join('');
 }
+function adminUnsavedBlock(){
+  if(!hoUnsaved()) return false;
+  uiConfirm({
+    title:'Önce kaydet',
+    body:'Katılımcı panelinde <b>kaydedilmemiş değişiklik</b> var. Önce <b>Kaydet</b>’e bas, sonra devam et; böylece iki işlem birbirine karışmaz.',
+    okText:'Panele dön', hideCancel:true, onOk: showAdminPanel
+  });
+  return true;
+}
 function showHandoverPicker(pre){
   pre = pre || {};
-  if(hoUnsaved()){
-    uiConfirm({
-      title:'Önce kaydet',
-      body:'Katılımcı panelinde <b>kaydedilmemiş değişiklik</b> var. Önce <b>Kaydet</b>’e bas, sonra devri yap; böylece iki işlem birbirine karışmaz.',
-      okText:'Panele dön', hideCancel:true, onOk: showAdminPanel
-    });
-    return;
-  }
+  if(adminUnsavedBlock()) return;
   let opts = '<option value="">— seç —</option>';
   adminRows.forEach(function(r, i){
     if(r.placeholder) return;
@@ -1591,7 +1610,12 @@ function doHandover(i, newName){
   const done = function(){
     initAdminRows(); showAdminPanel();
     setTimeout(function(){
-      uiAlert('✓ Devredildi', '<b>' + escAttr(newName) + '</b> artık ' + (i + 1) + '. sırada. ' + p.readCount + ' okunmuş cüz ' + escAttr(X) + ' adıyla kaldı; ' + p.pending.length + ' okunmamış cüz ' + escAttr(newName) + '’e geçti.');
+      uiConfirm({
+        title:'✓ Devredildi',
+        body:'<b>' + escAttr(newName) + '</b> artık ' + (i + 1) + '. sırada. ' + p.readCount + ' okunmuş cüz ' + escAttr(X) + ' adıyla kaldı; ' + p.pending.length + ' okunmamış cüz ' + escAttr(newName) + '’e geçti.'
+            + '<button class="btn wa" data-action="lk-share" data-ai="' + i + '" style="display:block;width:100%;margin-top:12px;">📲 ' + escAttr(newName) + ' için giriş bağlantısını gönder</button>',
+        okText:'Tamam', hideCancel:true
+      });
     }, 60);
   };
   if(useFirebase){
@@ -1631,6 +1655,115 @@ function checkHandoverIdentity(){
     return true;
   }
   return false;
+}
+/* ---- V1.33: Kişiye özel giriş bağlantısı ---------------------------------------
+   ?ben=<sıra>-<kontrol>  →  açılınca uygulama o kişinin adıyla girer (bir onay sorar).
+   Kontrol kodu o sıradaki ADA bağlıdır: kişi devredilir / adı değişirse eski bağlantı geçersiz olur.
+   Kimlik zaten listeden serbestçe seçilebildiği için güvenlik düzeyi değişmez. */
+function idHash(s){
+  let h = 0x811c9dc5;
+  for(let k = 0; k < s.length; k++){ h ^= s.charCodeAt(k); h = Math.imul(h, 0x01000193) >>> 0; }
+  return ('00000000' + h.toString(16)).slice(-8).slice(0, 6);
+}
+function idLinkToken(i){ return i + '-' + idHash(i + '|' + hoNorm(liveName(i))); }
+function appBaseUrl(){
+  const o = (location.origin && location.origin !== 'null') ? location.origin : '';
+  return o ? o + location.pathname : location.href.split('#')[0].split('?')[0];
+}
+function idLinkUrl(i){ return appBaseUrl() + '?ben=' + idLinkToken(i); }
+function idLinkText(i){
+  return 'Merhaba ' + liveName(i) + ',\n'
+       + 'Hatim Takip uygulamasına sana özel giriş bağlantın:\n' + idLinkUrl(i) + '\n\n'
+       + 'Dokununca uygulama senin adınla açılır (bir kez onay sorar). iPhone\'da Safari\'de açıp Paylaş → "Ana Ekrana Ekle" dersen uygulama gibi kullanırsın.';
+}
+function stripIdLink(){
+  try{
+    const u = new URL(location.href);
+    if(!u.searchParams.has('ben')) return;
+    u.searchParams.delete('ben');
+    history.replaceState(null, '', u.pathname + u.search + u.hash);
+  }catch(e){}
+}
+let _idLinkHandled = false;
+// Başka bir pencere (ör. duyuru) açıkken üzerine yazma: kapanınca göster
+function whenModalFree(fn, tries){
+  tries = tries || 0;
+  if(modal.hidden || tries > 200){ fn(); return; }
+  setTimeout(function(){ whenModalFree(fn, tries + 1); }, 300);
+}
+function handleIdLink(){
+  if(_idLinkHandled) return;
+  let raw = null;
+  try{ raw = new URLSearchParams(location.search).get('ben'); }catch(e){}
+  if(raw === null) return;
+  _idLinkHandled = true;
+  const m = /^(\d{1,3})-([0-9a-f]{6})$/.exec(String(raw).trim());
+  if(!m){ stripIdLink(); return; }
+  const i = +m[1], chk = m[2];
+  const valid = i < participantCount() && !isPlaceholder(i) && !isInactive(i) && idHash(i + '|' + hoNorm(liveName(i))) === chk;
+  identityPrompted = true;                    // listeyi ayrıca açma
+  if(!valid){
+    stripIdLink();
+    whenModalFree(function(){
+      uiConfirm({
+        title:'Bağlantı geçersiz',
+        body:'Bu giriş bağlantısı eski ya da hatalı (kişi değişmiş olabilir). Listeden kendini seçebilirsin; olmazsa yöneticiden yeni bağlantı iste.',
+        okText:'Listeyi aç', hideCancel:true, onOk: pickIdentity
+      });
+    });
+    return;
+  }
+  const me = myIdentity();
+  if(me && me.idx === i){ identityPrompted = false; return; }   // zaten bu kişi
+  const nm = escAttr(liveName(i));
+  whenModalFree(function(){ uiConfirm({
+    title:'🔗 Giriş bağlantısı',
+    body: me ? 'Bu cihazda şu an <b>' + escAttr(me.name) + '</b> olarak girişlisin. <b>' + nm + '</b> olarak değiştirilsin mi?'
+             : 'Bu bağlantı <b>' + nm + '</b> için hazırlanmış. Sen misin?',
+    okText: me ? 'Evet, değiştir' : 'Evet, benim', cancelText:'Hayır',
+    onOk: function(){
+      setIdentity(i);
+      userPicked = true; activeHatim = 'mine'; window.scrollTo(0, 0); render();
+      showCongrats('👋 Hoş geldin, ' + nm, 'Cüzlerin bu cihazda hazır.', 'welcome');
+    },
+    onCancel: function(){ stripIdLink(); if(!me) pickIdentity(); }
+  }); });
+}
+function legacyCopy(t){
+  try{
+    const ta = document.createElement('textarea');
+    ta.value = t; ta.setAttribute('readonly', '');
+    ta.style.cssText = 'position:fixed;left:-9999px;top:0;opacity:0;';
+    document.body.appendChild(ta); ta.select(); ta.setSelectionRange(0, ta.value.length);
+    const ok = document.execCommand('copy'); ta.remove(); return !!ok;
+  }catch(e){ return false; }
+}
+function copyText(t){
+  try{
+    if(navigator.clipboard && navigator.clipboard.writeText){
+      return navigator.clipboard.writeText(t).then(function(){ return true; }, function(){ return legacyCopy(t); });
+    }
+  }catch(e){}
+  return Promise.resolve(legacyCopy(t));
+}
+function showLinkList(){
+  if(adminUnsavedBlock()) return;
+  const M = participantCount();
+  let rows = '', n = 0;
+  for(let i = 0; i < M; i++){
+    if(isPlaceholder(i) || isInactive(i)) continue;
+    n++;
+    rows += '<div class="lk-row"><span class="lk-name">' + escAttr(liveName(i)) + (isManuel(i) ? ' <small>(Özel)</small>' : '') + '</span>'
+          + '<span class="lk-btns"><button class="admin-flag" data-action="lk-share" data-ai="' + i + '" title="WhatsApp\'ta gönder">📲</button>'
+          + '<button class="admin-flag" data-action="lk-copy" data-ai="' + i + '" title="Bağlantıyı kopyala">📋</button></span></div>';
+  }
+  uiConfirm({
+    wide:true,
+    title:'🔗 Giriş Bağlantıları (' + n + ')',
+    body:'<div class="admin-note">Her kişiye özel bağlantı: dokununca uygulama o kişinin adıyla açılır (bir kez onay sorar). <b>📲</b> ile o kişiye WhatsApp\'ta gönder, <b>📋</b> ile kopyala. Kişi devredilirse veya adı değişirse eski bağlantı geçersiz olur.</div>'
+        + '<div class="lk-list">' + rows + '</div>',
+    okText:'Geri', hideCancel:true, onOk: showAdminPanel
+  });
 }
 function showToPlacePicker(){
   let rows = '';
@@ -4449,14 +4582,15 @@ if(useFirebase){
     db.ref('.info/connected').on('value', s=>{ _connected = !!s.val(); if(_connected) _everConnected = true; refreshStatus(); });
     const _cached = loadCachedSnap();
     if(_cached){ _fromCache = true; try{ applySnap(_cached.v, true); }catch(e){ _fromCache = false; } refreshStatus(); }
-    fbRoot().on('value', snap=>{ applySnap(snap.val()); maybePromptIdentity(); checkUpcoming24h(); });
+    fbRoot().on('value', snap=>{ applySnap(snap.val()); handleIdLink(); maybePromptIdentity(); checkUpcoming24h(); });
   }catch(err){
-    state = load(); setStatus('local'); render(); maybePromptIdentity();
+    state = load(); setStatus('local'); render(); handleIdLink(); maybePromptIdentity();
   }
 } else {
   setStatus('local');
   render();
   detectCompletions();
+  handleIdLink();
   maybePromptIdentity();
 }
 </script>
