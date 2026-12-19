@@ -925,7 +925,7 @@
    true,
    true,
    true,
-   null,
+   true,
    true,
    true,
    null,
@@ -4168,7 +4168,12 @@
     "t": 1784922857715,
     "ver": "1.6.8"
    },
-   null,
+   {
+    "by": "LÜTFULLAH KILIÇ",
+    "dev": "iPhone · Safari",
+    "t": 1797625147804,
+    "ver": "1.31.0"
+   },
    {
     "by": "GÜLSENEM KILIÇ",
     "dev": "Android · Chrome (K)",
@@ -6990,7 +6995,7 @@
    "AYŞE KILIÇ",
    "SEVDA DIŞIKITLI",
    "GÜLSEN DEMİRDAŞ",
-   null,
+   "LÜTFULLAH KILIÇ",
    "GÜLSENEM KILIÇ",
    "RABİYA ÇAKIR",
    null,
@@ -9055,7 +9060,7 @@
    1784921714314,
    1797101514922,
    1784922857715,
-   null,
+   1797625147804,
    1785005774432,
    1796470708190,
    null,
