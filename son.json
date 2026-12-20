@@ -912,14 +912,14 @@
    true,
    true,
    null,
-   null,
-   null,
-   null,
    true,
    null,
    null,
    true,
    null,
+   null,
+   true,
+   null,
    true,
    true,
    true,
@@ -932,7 +932,7 @@
    null,
    null,
    true,
-   null,
+   true,
    true,
    true,
    true
@@ -1017,39 +1017,46 @@
    "1": true,
    "13": true,
    "24": true,
+   "6": true,
    "7": true
   },
   {
    "14": true,
    "2": true,
    "25": true,
+   "7": true,
    "8": true
   },
   {
    "15": true,
    "26": true,
    "3": true,
+   "8": true,
    "9": true
   },
   {
    "10": true,
    "16": true,
    "27": true,
-   "4": true
+   "4": true,
+   "9": true
   },
   {
+   "10": true,
    "11": true,
    "17": true,
    "28": true,
    "5": true
   },
   {
+   "11": true,
    "12": true,
    "18": true,
    "29": true,
    "6": true
   },
   {
+   "12": true,
    "13": true,
    "19": true,
    "30": true,
@@ -1057,16 +1064,19 @@
   },
   {
    "1": true,
+   "13": true,
    "14": true,
    "20": true,
    "8": true
   },
   {
+   "14": true,
    "15": true,
    "2": true,
    "9": true
   },
   {
+   "15": true,
    "16": true,
    "3": true
   },
@@ -1087,6 +1097,7 @@
    "7": true
   },
   {
+   "21": true,
    "8": true
   },
   {
@@ -1124,12 +1135,23 @@
    "4": true
   }
  ],
+ "handovers": {
+  "1797687142314": {
+   "from": "ABDURRAHMAN KILIÇ",
+   "i": 17,
+   "moved": 154,
+   "read": 26,
+   "t": 1797687142314,
+   "to": "FADIME KILIÇ"
+  }
+ },
  "inactive": {
   "31": true,
   "32": true,
   "33": true,
   "39": true,
-  "40": true
+  "40": true,
+  "41": true
  },
  "manuel": {
   "30": true,
@@ -4120,7 +4142,12 @@
     "ver": "1.27.0"
    },
    null,
-   null,
+   {
+    "by": "ASİYE KILIÇ",
+    "dev": "Android · Chrome (K)",
+    "t": 1797704521343,
+    "ver": "1.33.0"
+   },
    null,
    null,
    {
@@ -4195,7 +4222,12 @@
     "t": 1797544982005,
     "ver": "1.31.0"
    },
-   null,
+   {
+    "by": "BÜNYAMİN KILIÇ",
+    "dev": "Android · Chrome (K)",
+    "t": 1797687197389,
+    "ver": "1.31.0"
+   },
    {
     "by": "MERYEM KILIÇ",
     "dev": "iPhone · Safari",
@@ -4677,6 +4709,12 @@
     "t": 1796384455155,
     "ver": "1.24.0"
    },
+   "6": {
+    "by": "HASAN KILIÇ",
+    "dev": "Android · Chrome (K)",
+    "t": 1797704747406,
+    "ver": "1.33.0"
+   },
    "7": {
     "by": "FATMA KILIÇ",
     "dev": "iPhone · Chrome",
@@ -4703,6 +4741,12 @@
     "t": 1796384457523,
     "ver": "1.24.0"
    },
+   "7": {
+    "by": "HASAN KILIÇ",
+    "dev": "Android · Chrome (K)",
+    "t": 1797704750879,
+    "ver": "1.33.0"
+   },
    "8": {
     "by": "FATMA KILIÇ",
     "dev": "iPhone · Chrome",
@@ -4728,6 +4772,12 @@
     "dev": "Android · Chrome (K)",
     "t": 1794677347600,
     "ver": "1.24.0"
+   },
+   "8": {
+    "by": "HASAN KILIÇ",
+    "dev": "Android · Chrome (K)",
+    "t": 1797704753596,
+    "ver": "1.33.0"
    },
    "9": {
     "by": "FATMA KILIÇ",
@@ -4760,6 +4810,12 @@
     "dev": "Android · Chrome (K)",
     "t": 1795635742378,
     "ver": "1.24.0"
+   },
+   "9": {
+    "by": "HASAN KILIÇ",
+    "dev": "Android · Chrome (K)",
+    "t": 1797704756147,
+    "ver": "1.33.0"
    }
   },
   "4": [
@@ -4881,6 +4937,12 @@
    }
   ],
   "40": {
+   "10": {
+    "by": "HASAN KILIÇ",
+    "dev": "Android · Chrome (K)",
+    "t": 1797704758783,
+    "ver": "1.33.0"
+   },
    "11": {
     "by": "FATMA KILIÇ",
     "dev": "iPhone · Chrome",
@@ -4907,6 +4969,12 @@
    }
   },
   "41": {
+   "11": {
+    "by": "HASAN KILIÇ",
+    "dev": "Android · Chrome (K)",
+    "t": 1797704761632,
+    "ver": "1.33.0"
+   },
    "12": {
     "by": "FATMA KILIÇ",
     "dev": "iPhone · Chrome",
@@ -4933,6 +5001,12 @@
    }
   },
   "42": {
+   "12": {
+    "by": "HASAN KILIÇ",
+    "dev": "Android · Chrome (K)",
+    "t": 1797704764221,
+    "ver": "1.33.0"
+   },
    "13": {
     "by": "FATMA KILIÇ",
     "dev": "iPhone · Chrome",
@@ -4965,6 +5039,12 @@
     "t": 1796384474727,
     "ver": "1.24.0"
    },
+   "13": {
+    "by": "HASAN KILIÇ",
+    "dev": "Android · Chrome (K)",
+    "t": 1797704767819,
+    "ver": "1.33.0"
+   },
    "14": {
     "by": "FATMA KILIÇ",
     "dev": "iPhone · Chrome",
@@ -4985,6 +5065,12 @@
    }
   },
   "44": {
+   "14": {
+    "by": "HASAN KILIÇ",
+    "dev": "Android · Chrome (K)",
+    "t": 1797704770393,
+    "ver": "1.33.0"
+   },
    "15": {
     "by": "FATMA KILIÇ",
     "dev": "iPhone · Chrome",
@@ -5005,6 +5091,12 @@
    }
   },
   "45": {
+   "15": {
+    "by": "HASAN KILIÇ",
+    "dev": "Android · Chrome (K)",
+    "t": 1797704773451,
+    "ver": "1.33.0"
+   },
    "16": {
     "by": "FATMA KILIÇ",
     "dev": "iPhone · Chrome",
@@ -5213,6 +5305,12 @@
    }
   ],
   "50": {
+   "21": {
+    "by": "FATMA KILIÇ",
+    "dev": "iPhone · Chrome",
+    "t": 1797688884646,
+    "ver": "1.32.1"
+   },
    "8": {
     "by": "NİGAR ÇAKIR",
     "dev": "iPhone · Safari",
@@ -5934,6 +6032,8 @@
   "hatimCount": 180
  },
  "names": {
+  "12": "ELİF/ABDURRAHMAN KILIÇ",
+  "17": "FADIME KILIÇ",
   "25": "RABİYA ÇAKIR",
   "30": "AHMED KILIÇ",
   "31": "IZET KAYA",
@@ -5946,6 +6046,7 @@
   "38": "HASAN ALİ KILIÇ",
   "39": "ZAKİR ÇAKIR",
   "40": "RABİYA ÇAKIR",
+  "41": "Test",
   "7": "ZAKİR ÇAKIR"
  },
  "overrides": [
@@ -6135,13 +6236,14 @@
    "7": 25
   }
  ],
- "pcount": 41,
+ "pcount": 42,
  "readers": [
   null,
   {
    "10": "SEYFULLAH KILIÇ",
    "13": "ELİF KILIÇ",
    "16": "ELMAS KILIÇ",
+   "18": "ABDURRAHMAN KILIÇ",
    "26": "HATİCE KÜBRA KILIÇ",
    "29": "ZELİHA ÖZDEMİR",
    "3": "HAFIZ HÜSEYİN KILIÇ",
@@ -6982,7 +7084,7 @@
    "EMİNE KILIÇ",
    "EMİNE KILIÇ",
    null,
-   null,
+   "ASİYE KILIÇ",
    null,
    null,
    "SAFURA TOK",
@@ -7002,7 +7104,7 @@
    null,
    null,
    "GÜLSÜM GÖZEK",
-   null,
+   "BÜNYAMİN KILIÇ",
    "MERYEM KILIÇ",
    "HAFIZ HÜSEYİN KILIÇ",
    "GÜLFİKAR KAYA"
@@ -7087,39 +7189,46 @@
    "1": "SAFURA TOK",
    "13": "RABİYA ÇAKIR",
    "24": "NİGAR ÇAKIR",
+   "6": "HASAN KILIÇ",
    "7": "FATMA KILIÇ"
   },
   {
    "14": "RABİYA ÇAKIR",
    "2": "SAFURA TOK",
    "25": "NİGAR ÇAKIR",
+   "7": "HASAN KILIÇ",
    "8": "FATMA KILIÇ"
   },
   {
    "15": "RABİYA ÇAKIR",
    "26": "NİGAR ÇAKIR",
    "3": "SAFURA TOK",
+   "8": "HASAN KILIÇ",
    "9": "FATMA KILIÇ"
   },
   {
    "10": "FATMA KILIÇ",
    "16": "RABİYA ÇAKIR",
    "27": "NİGAR ÇAKIR",
-   "4": "SAFURA TOK"
+   "4": "SAFURA TOK",
+   "9": "HASAN KILIÇ"
   },
   {
+   "10": "HASAN KILIÇ",
    "11": "FATMA KILIÇ",
    "17": "RABİYA ÇAKIR",
    "28": "NİGAR ÇAKIR",
    "5": "SAFURA TOK"
   },
   {
+   "11": "HASAN KILIÇ",
    "12": "FATMA KILIÇ",
    "18": "RABİYA ÇAKIR",
    "29": "NİGAR ÇAKIR",
    "6": "SAFURA TOK"
   },
   {
+   "12": "HASAN KILIÇ",
    "13": "FATMA KILIÇ",
    "19": "RABİYA ÇAKIR",
    "30": "NİGAR ÇAKIR",
@@ -7127,16 +7236,19 @@
   },
   {
    "1": "NİGAR ÇAKIR",
+   "13": "HASAN KILIÇ",
    "14": "FATMA KILIÇ",
    "20": "RABİYA ÇAKIR",
    "8": "SAFURA TOK"
   },
   {
+   "14": "HASAN KILIÇ",
    "15": "FATMA KILIÇ",
    "2": "NİGAR ÇAKIR",
    "9": "SAFURA TOK"
   },
   {
+   "15": "HASAN KILIÇ",
    "16": "FATMA KILIÇ",
    "3": "NİGAR ÇAKIR"
   },
@@ -7157,6 +7269,7 @@
    "7": "NİGAR ÇAKIR"
   },
   {
+   "21": "FATMA KILIÇ",
    "8": "NİGAR ÇAKIR"
   },
   {
@@ -8214,6 +8327,92 @@
    "HASAN ALİ KILIÇ",
    "ZAKİR ÇAKIR",
    "RABİYA ÇAKIR"
+  ],
+  [
+   "BÜNYAMİN KILIÇ",
+   "MERYEM KILIÇ",
+   "HAFIZ HÜSEYİN KILIÇ",
+   "GÜLFİKAR KAYA",
+   "ZEYNEP KILIÇ ÇABUK",
+   "RUKİYE ZENGÜL",
+   "NİGAR ÇAKIR",
+   "ZAKİR ÇAKIR",
+   "EMİNE KILIÇ",
+   "SEYFULLAH KILIÇ",
+   "ASİYE KILIÇ",
+   "YAHYA KILIÇ",
+   "ELİF KILIÇ",
+   "SAFURA TOK",
+   "FAHREDDİN KILIÇ",
+   "ELMAS KILIÇ",
+   "FETULLAH KILIÇ",
+   "ABDURRAHMAN KILIÇ",
+   "HASAN KILIÇ",
+   "FATMA KILIÇ",
+   "AYŞE KILIÇ",
+   "SEVDA DIŞIKITLI",
+   "GÜLSEN DEMİRDAŞ",
+   "LÜTFULLAH KILIÇ",
+   "GÜLSENEM KILIÇ",
+   "RABİYA ÇAKIR",
+   "YUSUF KILIÇ",
+   "ZEYNEP KILIÇ",
+   "ZELİHA ÖZDEMİR",
+   "GÜLSÜM GÖZEK",
+   "AHMED KILIÇ",
+   "IZET KAYA",
+   "Gönüllü",
+   "GÖNÜLLÜ",
+   "ÖMER MALİK SERT",
+   "HATİCE KÜBRA KILIÇ",
+   "MIKAIL ENES KAYA",
+   "NURULEMIN DEMIRTAŞ",
+   "HASAN ALİ KILIÇ",
+   "ZAKİR ÇAKIR",
+   "RABİYA ÇAKIR"
+  ],
+  [
+   "BÜNYAMİN KILIÇ",
+   "MERYEM KILIÇ",
+   "HAFIZ HÜSEYİN KILIÇ",
+   "GÜLFİKAR KAYA",
+   "ZEYNEP KILIÇ ÇABUK",
+   "RUKİYE ZENGÜL",
+   "NİGAR ÇAKIR",
+   "ZAKİR ÇAKIR",
+   "EMİNE KILIÇ",
+   "SEYFULLAH KILIÇ",
+   "ASİYE KILIÇ",
+   "YAHYA KILIÇ",
+   "ELİF KILIÇ",
+   "SAFURA TOK",
+   "FAHREDDİN KILIÇ",
+   "ELMAS KILIÇ",
+   "FETULLAH KILIÇ",
+   "ABDURRAHMAN KILIÇ",
+   "HASAN KILIÇ",
+   "FATMA KILIÇ",
+   "AYŞE KILIÇ",
+   "SEVDA DIŞIKITLI",
+   "GÜLSEN DEMİRDAŞ",
+   "LÜTFULLAH KILIÇ",
+   "GÜLSENEM KILIÇ",
+   "RABİYA ÇAKIR",
+   "YUSUF KILIÇ",
+   "ZEYNEP KILIÇ",
+   "ZELİHA ÖZDEMİR",
+   "GÜLSÜM GÖZEK",
+   "AHMED KILIÇ",
+   "IZET KAYA",
+   "Gönüllü",
+   "GÖNÜLLÜ",
+   "ÖMER MALİK SERT",
+   "HATİCE KÜBRA KILIÇ",
+   "MIKAIL ENES KAYA",
+   "NURULEMIN DEMIRTAŞ",
+   "HASAN ALİ KILIÇ",
+   "ZAKİR ÇAKIR",
+   "RABİYA ÇAKIR"
   ]
  ],
  "times": [
@@ -9047,7 +9246,7 @@
    1796933224982,
    1796933226714,
    null,
-   null,
+   1797704521343,
    null,
    null,
    1788808534024,
@@ -9067,7 +9266,7 @@
    null,
    null,
    1797544982005,
-   null,
+   1797687197389,
    1795280229436,
    1797522345069,
    1796817069538
@@ -9152,39 +9351,46 @@
    "1": 1793648956575,
    "13": 1796755120976,
    "24": 1796384455155,
+   "6": 1797704747406,
    "7": 1794132661647
   },
   {
    "14": 1796830192651,
    "2": 1794675168607,
    "25": 1796384457523,
+   "7": 1797704750879,
    "8": 1794335737638
   },
   {
    "15": 1796830197031,
    "26": 1796384459833,
    "3": 1794677347600,
+   "8": 1797704753596,
    "9": 1794485961312
   },
   {
    "10": 1794675220432,
    "16": 1796830202996,
    "27": 1796384464155,
-   "4": 1795635742378
+   "4": 1795635742378,
+   "9": 1797704756147
   },
   {
+   "10": 1797704758783,
    "11": 1794756472910,
    "17": 1796921107005,
    "28": 1796384467176,
    "5": 1795635746260
   },
   {
+   "11": 1797704761632,
    "12": 1795107257450,
    "18": 1796921109594,
    "29": 1796384469312,
    "6": 1796404346772
   },
   {
+   "12": 1797704764221,
    "13": 1795274695412,
    "19": 1797425455471,
    "30": 1796384471520,
@@ -9192,16 +9398,19 @@
   },
   {
    "1": 1796384474727,
+   "13": 1797704767819,
    "14": 1796311131321,
    "20": 1797425460172,
    "8": 1796725817504
   },
   {
+   "14": 1797704770393,
    "15": 1796531106259,
    "2": 1796384478430,
    "9": 1796725820063
   },
   {
+   "15": 1797704773451,
    "16": 1796668940068,
    "3": 1796384483942
   },
@@ -9222,6 +9431,7 @@
    "7": 1796384496464
   },
   {
+   "21": 1797688884646,
    "8": 1796384498828
   },
   {
