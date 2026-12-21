@@ -907,19 +907,19 @@
   [
    null,
    null,
+   true,
+   true,
+   true,
+   true,
+   null,
+   true,
    null,
    true,
    true,
    true,
-   null,
    true,
-   null,
-   null,
    true,
-   null,
-   null,
    true,
-   null,
    true,
    true,
    true,
@@ -1101,6 +1101,7 @@
    "8": true
   },
   {
+   "22": true,
    "9": true
   },
   {
@@ -4122,7 +4123,12 @@
   "27": [
    null,
    null,
-   null,
+   {
+    "by": "RUKİYE ZENGÜL",
+    "dev": "Android · Chrome (K)",
+    "t": 1797843324045,
+    "ver": "1.36.0"
+   },
    {
     "by": "NİGAR ÇAKIR",
     "dev": "iPhone · Safari",
@@ -4149,22 +4155,42 @@
     "ver": "1.33.0"
    },
    null,
-   null,
+   {
+    "by": "ELİF/ABDURRAHMAN KILIÇ",
+    "dev": "iPhone · Safari",
+    "t": 1797797369256,
+    "ver": "1.36.0"
+   },
    {
     "by": "SAFURA TOK",
     "dev": "Android · Chrome (K)",
     "t": 1788808534024,
     "ver": "1.24.0"
    },
-   null,
-   null,
+   {
+    "by": "FAHREDDİN KILIÇ",
+    "dev": "Android · Chrome (K)",
+    "t": 1797788926641,
+    "ver": "1.36.0"
+   },
+   {
+    "by": "ELMAS KILIÇ",
+    "dev": "Android · Chrome (K)",
+    "t": 1797777982284,
+    "ver": "1.36.0"
+   },
    {
     "by": "FETULLAH KILIÇ",
     "dev": "iPhone · Safari",
     "t": 1784145672103,
     "ver": "1.5.0"
    },
-   null,
+   {
+    "by": "FADIME KILIÇ",
+    "dev": "iPhone · Safari",
+    "t": 1797784995521,
+    "ver": "1.36.0"
+   },
    {
     "by": "HASAN KILIÇ",
     "dev": "Android · Chrome (K)",
@@ -5319,6 +5345,12 @@
    }
   },
   "51": {
+   "22": {
+    "by": "FATMA KILIÇ",
+    "dev": "iPhone · Chrome",
+    "t": 1797781318826,
+    "ver": "1.36.0"
+   },
    "9": {
     "by": "NİGAR ÇAKIR",
     "dev": "iPhone · Safari",
@@ -7079,19 +7111,19 @@
   [
    null,
    null,
-   null,
+   "RUKİYE ZENGÜL",
    "NİGAR ÇAKIR",
    "EMİNE KILIÇ",
    "EMİNE KILIÇ",
    null,
    "ASİYE KILIÇ",
    null,
-   null,
+   "ELİF/ABDURRAHMAN KILIÇ",
    "SAFURA TOK",
-   null,
-   null,
+   "FAHREDDİN KILIÇ",
+   "ELMAS KILIÇ",
    "FETULLAH KILIÇ",
-   null,
+   "FADIME KILIÇ",
    "HASAN KILIÇ",
    "FATMA KILIÇ",
    "AYŞE KILIÇ",
@@ -7273,6 +7305,7 @@
    "8": "NİGAR ÇAKIR"
   },
   {
+   "22": "FATMA KILIÇ",
    "9": "NİGAR ÇAKIR"
   },
   {
@@ -9241,19 +9274,19 @@
   [
    null,
    null,
-   null,
+   1797843324045,
    1785099707214,
    1796933224982,
    1796933226714,
    null,
    1797704521343,
    null,
-   null,
+   1797797369256,
    1788808534024,
-   null,
-   null,
+   1797788926641,
+   1797777982284,
    1784145672103,
-   null,
+   1797784995521,
    1784553549423,
    1791475065892,
    1784921714314,
@@ -9435,6 +9468,7 @@
    "8": 1796384498828
   },
   {
+   "22": 1797781318826,
    "9": 1796384500985
   },
   {
