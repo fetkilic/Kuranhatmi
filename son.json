@@ -911,7 +911,6 @@
    true,
    true,
    true,
-   null,
    true,
    true,
    true,
@@ -928,8 +927,9 @@
    true,
    true,
    true,
-   null,
-   null,
+   true,
+   true,
+   true,
    true,
    true,
    true,
@@ -949,6 +949,7 @@
    "23": true,
    "28": true,
    "29": true,
+   "30": true,
    "4": true,
    "5": true,
    "6": true
@@ -4171,7 +4172,12 @@
     "t": 1796933226714,
     "ver": "1.27.0"
    },
-   null,
+   {
+    "by": "",
+    "dev": "Android · Chrome (K)",
+    "t": 1798029073383,
+    "ver": "1.36.0"
+   },
    {
     "by": "ASİYE KILIÇ",
     "dev": "Android · Chrome (K)",
@@ -4268,8 +4274,18 @@
     "t": 1796470708190,
     "ver": "1.26.0"
    },
-   null,
-   null,
+   {
+    "by": "YUSUF KILIÇ",
+    "dev": "iPhone · Safari",
+    "t": 1798028543685,
+    "ver": "1.36.0"
+   },
+   {
+    "by": "ZEYNEP KILIÇ",
+    "dev": "Windows · Chrome",
+    "t": 1798028779601,
+    "ver": "1.36.0"
+   },
    {
     "by": "ZELİHA ÖZDEMİR",
     "dev": "iPhone · Safari",
@@ -4373,6 +4389,12 @@
     "dev": "iPhone · Safari",
     "t": 1795343282978,
     "ver": "1.24.0"
+   },
+   "30": {
+    "by": "HAFIZ HÜSEYİN KILIÇ",
+    "dev": "iPhone · Safari",
+    "t": 1798023253625,
+    "ver": "1.36.0"
    },
    "4": {
     "by": "",
@@ -7293,7 +7315,7 @@
    "NİGAR ÇAKIR",
    "EMİNE KILIÇ",
    "EMİNE KILIÇ",
-   null,
+   "SEYFULLAH KILIÇ",
    "ASİYE KILIÇ",
    "YAHYA KILIÇ",
    "ELİF/ABDURRAHMAN KILIÇ",
@@ -7310,8 +7332,8 @@
    "LÜTFULLAH KILIÇ",
    "GÜLSENEM KILIÇ",
    "RABİYA ÇAKIR",
-   null,
-   null,
+   "YUSUF KILIÇ",
+   "ZEYNEP KILIÇ",
    "ZELİHA ÖZDEMİR",
    "GÜLSÜM GÖZEK",
    "BÜNYAMİN KILIÇ",
@@ -7331,6 +7353,7 @@
    "23": "HASAN KILIÇ",
    "28": "BÜNYAMİN KILIÇ",
    "29": "MERYEM KILIÇ",
+   "30": "HAFIZ HÜSEYİN KILIÇ",
    "4": "NİGAR ÇAKIR",
    "5": "ZAKİR ÇAKIR",
    "6": "EMİNE KILIÇ"
@@ -9480,7 +9503,7 @@
    1785099707214,
    1796933224982,
    1796933226714,
-   null,
+   1798029073383,
    1797704521343,
    1797874249525,
    1797797369256,
@@ -9497,8 +9520,8 @@
    1797625147804,
    1785005774432,
    1796470708190,
-   null,
-   null,
+   1798028543685,
+   1798028779601,
    1797857992375,
    1797544982005,
    1797687197389,
@@ -9518,6 +9541,7 @@
    "23": 1787748123234,
    "28": 1797943387315,
    "29": 1795343282978,
+   "30": 1798023253625,
    "4": 1785243357751,
    "5": 1795626939854,
    "6": 1797862188562
