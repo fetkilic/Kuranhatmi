@@ -906,7 +906,7 @@
   ],
   [
    null,
-   null,
+   true,
    true,
    true,
    true,
@@ -962,6 +962,7 @@
    "19": true,
    "21": true,
    "24": true,
+   "29": true,
    "30": true,
    "5": true,
    "6": true
@@ -4147,7 +4148,12 @@
   ],
   "27": [
    null,
-   null,
+   {
+    "by": "ZEYNEP KILIÇ ÇABUK",
+    "dev": "iPhone · Safari",
+    "t": 1798120262829,
+    "ver": "1.36.0"
+   },
    {
     "by": "RUKİYE ZENGÜL",
     "dev": "Android · Chrome (K)",
@@ -4457,6 +4463,12 @@
     "dev": "Android · Chrome (K)",
     "t": 1796470720410,
     "ver": "1.26.0"
+   },
+   "29": {
+    "by": "BÜNYAMİN KILIÇ",
+    "dev": "Android · Chrome (K)",
+    "t": 1798138129812,
+    "ver": "1.36.0"
    },
    "30": {
     "by": "MERYEM KILIÇ",
@@ -7310,7 +7322,7 @@
   ],
   [
    null,
-   null,
+   "ZEYNEP KILIÇ ÇABUK",
    "RUKİYE ZENGÜL",
    "NİGAR ÇAKIR",
    "EMİNE KILIÇ",
@@ -7366,6 +7378,7 @@
    "19": "AYŞE KILIÇ",
    "21": "GÜLSEN DEMİRDAŞ",
    "24": "RABİYA ÇAKIR",
+   "29": "BÜNYAMİN KILIÇ",
    "30": "MERYEM KILIÇ",
    "5": "NİGAR ÇAKIR",
    "6": "ZAKİR ÇAKIR"
@@ -9498,7 +9511,7 @@
   ],
   [
    null,
-   null,
+   1798120262829,
    1797843324045,
    1785099707214,
    1796933224982,
@@ -9554,6 +9567,7 @@
    "19": 1784972720337,
    "21": 1794984180037,
    "24": 1796470720410,
+   "29": 1798138129812,
    "30": 1795350513228,
    "5": 1785252955467,
    "6": 1795884124138
