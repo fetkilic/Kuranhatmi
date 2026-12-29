@@ -965,7 +965,7 @@
    null,
    null,
    true,
-   null,
+   true,
    true,
    true,
    true
@@ -1119,23 +1119,27 @@
    "3": true
   },
   {
+   "11": true,
    "17": true,
    "18": true,
    "23": true,
    "4": true
   },
   {
+   "12": true,
    "18": true,
    "19": true,
    "24": true,
    "5": true
   },
   {
+   "13": true,
    "19": true,
    "20": true,
    "6": true
   },
   {
+   "14": true,
    "20": true,
    "21": true,
    "7": true
@@ -4455,7 +4459,12 @@
     "t": 1798452964911,
     "ver": "1.36.0"
    },
-   null,
+   {
+    "by": "GÜLSÜM GÖZEK",
+    "dev": "iPhone · Safari",
+    "t": 1798539173980,
+    "ver": "1.36.0"
+   },
    {
     "by": "BÜNYAMİN KILIÇ",
     "dev": "Android · Chrome (K)",
@@ -5379,6 +5388,12 @@
    }
   },
   "46": {
+   "11": {
+    "by": "SAFURA TOK",
+    "dev": "Android · Chrome (K)",
+    "t": 1798491199034,
+    "ver": "1.36.0"
+   },
    "17": {
     "by": "FATMA KILIÇ",
     "dev": "iPhone · Chrome",
@@ -5405,6 +5420,12 @@
    }
   },
   "47": {
+   "12": {
+    "by": "SAFURA TOK",
+    "dev": "Android · Chrome (K)",
+    "t": 1798491202170,
+    "ver": "1.36.0"
+   },
    "18": {
     "by": "FATMA KILIÇ",
     "dev": "iPhone · Chrome",
@@ -5431,6 +5452,12 @@
    }
   },
   "48": {
+   "13": {
+    "by": "SAFURA TOK",
+    "dev": "Android · Chrome (K)",
+    "t": 1798491205205,
+    "ver": "1.36.0"
+   },
    "19": {
     "by": "FATMA KILIÇ",
     "dev": "iPhone · Chrome",
@@ -5451,6 +5478,12 @@
    }
   },
   "49": {
+   "14": {
+    "by": "SAFURA TOK",
+    "dev": "Android · Chrome (K)",
+    "t": 1798491208598,
+    "ver": "1.36.0"
+   },
    "20": {
     "by": "FATMA KILIÇ",
     "dev": "iPhone · Chrome",
@@ -7447,7 +7480,7 @@
    null,
    null,
    "ZELİHA ÖZDEMİR",
-   null,
+   "GÜLSÜM GÖZEK",
    "BÜNYAMİN KILIÇ",
    "MERYEM KILIÇ",
    "HAFIZ HÜSEYİN KILIÇ"
@@ -7601,23 +7634,27 @@
    "3": "NİGAR ÇAKIR"
   },
   {
+   "11": "SAFURA TOK",
    "17": "FATMA KILIÇ",
    "18": "AYŞE KILIÇ",
    "23": "RABİYA ÇAKIR",
    "4": "NİGAR ÇAKIR"
   },
   {
+   "12": "SAFURA TOK",
    "18": "FATMA KILIÇ",
    "19": "AYŞE KILIÇ",
    "24": "RABİYA ÇAKIR",
    "5": "NİGAR ÇAKIR"
   },
   {
+   "13": "SAFURA TOK",
    "19": "FATMA KILIÇ",
    "20": "AYŞE KILIÇ",
    "6": "NİGAR ÇAKIR"
   },
   {
+   "14": "SAFURA TOK",
    "20": "FATMA KILIÇ",
    "21": "AYŞE KILIÇ",
    "7": "NİGAR ÇAKIR"
@@ -9654,7 +9691,7 @@
    null,
    null,
    1798452964911,
-   null,
+   1798539173980,
    1797943387315,
    1795343282978,
    1798023253625
@@ -9808,23 +9845,27 @@
    "3": 1796384483942
   },
   {
+   "11": 1798491199034,
    "17": 1796837168944,
    "18": 1797885538476,
    "23": 1797865893845,
    "4": 1796384486963
   },
   {
+   "12": 1798491202170,
    "18": 1797008778071,
    "19": 1797885553113,
    "24": 1797865897039,
    "5": 1796384489787
   },
   {
+   "13": 1798491205205,
    "19": 1797435698221,
    "20": 1797885568271,
    "6": 1796384492568
   },
   {
+   "14": 1798491208598,
    "20": 1797435702007,
    "21": 1797885577885,
    "7": 1796384496464
