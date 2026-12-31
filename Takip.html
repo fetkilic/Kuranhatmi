@@ -659,7 +659,7 @@
   <div id="app"><div class="skel" aria-hidden="true"><div class="skel-bar"></div><div class="skel-card"></div><div class="skel-card"></div><div class="skel-card"></div></div></div>
 
   <footer>Bir cüzü "okundu" işaretlemek için karta dokunun. Her yeni hatimde okuyucuların cüzü bir ileri kayar. Firebase bağlıyken işaretlemeler tüm aileyle gerçek zamanlı paylaşılır.</footer>
-  <div class="app-version">V1.36.0</div>
+  <div class="app-version">V1.37.0</div>
 </div>
 
 <input type="file" id="photoInput" accept="image/*" style="display:none;" onchange="onPhotoSelected(this)">
@@ -701,7 +701,7 @@
 <script src="https://www.gstatic.com/firebasejs/12.15.0/firebase-database-compat.js"></script>
 <script>
 /* ---- Sürüm & otomatik güncelleme ---- */
-const APP_VERSION = '1.36.0';
+const APP_VERSION = '1.37.0';
 (function(){
   try{
     const vEl = document.querySelector('.app-version');
@@ -1139,9 +1139,10 @@ function load(){
   if(!st.overrides) st.overrides = {};
   if(!st.pcount) st.pcount = 30;
   if(!st.handovers) st.handovers = {};
+  if(!st.restored) st.restored = {};
   return st;
 }
-let state = {hatimCount:1, done:{}, archived:[], removed:[], names:{}, snapshots:{}, readers:{}, times:{}, meta:{}, open:{}, inactive:{}, placeholder:{}, volunteer:{}, manuel:{}, overrides:{}, pcount:30, rotSeeds:{}, visits:{}, photos:{}, releases:{}, claims:{}, broadcast:null, handoffs:{}, handovers:{}};
+let state = {hatimCount:1, done:{}, archived:[], restored:{}, removed:[], names:{}, snapshots:{}, readers:{}, times:{}, meta:{}, open:{}, inactive:{}, placeholder:{}, volunteer:{}, manuel:{}, overrides:{}, pcount:30, rotSeeds:{}, visits:{}, photos:{}, releases:{}, claims:{}, broadcast:null, handoffs:{}, handovers:{}};
 if(!useFirebase){ state = load(); }
 function save(){ window.__state = state; try{ localStorage.setItem(KEY, JSON.stringify(state)); }catch(e){} }
 
@@ -1152,7 +1153,30 @@ function setDone(h,cuz,val){
   save();
 }
 function countDone(h){ const o = state.done[h] || {}; return Object.keys(o).filter(k=>o[k]).length; }
-function isArchived(h){ return state.archived.indexOf(h) !== -1; }
+/* ---- V1.37 · Otomatik arşiv ----------------------------------------------------------
+   30/30 okunan hatim, yönetici "Geri al" demedikçe HERKESTE kendiliğinden arşivde sayılır.
+   Hesaplanır, veritabanına yazılmaz → katılımcının yazma yetkisinden bağımsız, her cihazda aynı sonuç.
+   "Geri al" → restored/<h> damgası (sunucu saati); damgadan sonra bir cüz yeniden işaretlenip 30/30 olursa
+   hatim yine kendiliğinden arşive düşer. Açık arşiv bayrağı (archived/<h>) yönetici işlemi olarak sürer. */
+function lastDoneAt(h){
+  const t = (state.times && state.times[h]) || {};
+  let m = 0;
+  Object.keys(t).forEach(function(k){ const v = +t[k]; if(v > m) m = v; });
+  return m;
+}
+function autoArchived(h){
+  if(isRemoved(h) || countDone(h) < 30) return false;
+  const r = +((state.restored && state.restored[h]) || 0);
+  return !(r && lastDoneAt(h) <= r);
+}
+function isArchived(h){ return state.archived.indexOf(h) !== -1 || autoArchived(h); }
+function archivedList(){
+  const seen = {}, out = [];
+  state.archived.forEach(function(h){ if(!seen[h]){ seen[h] = 1; out.push(h); } });
+  for(let h = 1; h <= state.hatimCount; h++){ if(!seen[h] && autoArchived(h)) out.push(h); }
+  return out.sort(function(a, b){ return a - b; });
+}
+function canManageArchive(){ return isAdmin || !useFirebase; }
 function isRemoved(h){ return state.removed.indexOf(h) !== -1; }
 
 /* ---- V1.34 · IP adresi artık saklanmaz; eski kayıtlardaki ip alanları açılışta silinir ---- */
@@ -1205,6 +1229,7 @@ function applySnap(val, fromCache){
   state.hatimCount = (val.meta && val.meta.hatimCount) || 1;
   state.done = val.done || {};
   state.archived = val.archived ? Object.keys(val.archived).filter(k=>val.archived[k]).map(Number) : [];
+  state.restored = val.restored || {};
   state.removed = val.removed ? Object.keys(val.removed).filter(k=>val.removed[k]).map(Number) : [];
   state.names = val.names || {};
   state.snapshots = val.snapshots || {};
@@ -2409,7 +2434,7 @@ function shareSezon(sz){
 let archSzOpen = {};
 function newestArchivedSezon(){
   let m = 0;
-  state.archived.forEach(function(h){ m = Math.max(m, sezonNo(h)); });
+  archivedList().forEach(function(h){ m = Math.max(m, sezonNo(h)); });
   return m;
 }
 function archSzIsOpen(sz){
@@ -2516,11 +2541,11 @@ function showSearch(){
 
 /* ---- Yedek: indir / geri yükle / otomatik anlık yedek ---- */
 const AUTO_BK_KEY = 'hatim_autobk_v1';
-const BACKUP_CORE_KEYS = ['meta','done','readers','times','overrides','open','placeholder','volunteer','manuel','inactive','names','snapshots','archived','removed','pcount','rotSeeds','releases','claims','handoffs','handovers'];
+const BACKUP_CORE_KEYS = ['meta','done','readers','times','overrides','open','placeholder','volunteer','manuel','inactive','names','snapshots','archived','restored','removed','pcount','rotSeeds','releases','claims','handoffs','handovers'];
 let _rawSnap = null;
 function stateToRaw(){
   const r = {};
-  ['done','readers','times','meta','overrides','open','placeholder','volunteer','manuel','inactive','names','snapshots','rotSeeds','releases','claims','handoffs','handovers','photos','visits'].forEach(function(k){
+  ['done','readers','times','meta','overrides','open','placeholder','volunteer','manuel','inactive','names','snapshots','restored','rotSeeds','releases','claims','handoffs','handovers','photos','visits'].forEach(function(k){
     if(state[k] && Object.keys(state[k]).length) r[k] = JSON.parse(JSON.stringify(state[k]));
   });
   r.pcount = state.pcount;
@@ -2734,7 +2759,7 @@ function sectionHTML(h){
   const read = countDone(h), left = 30 - read, pct = Math.round(read/30*100);
   const banner = read === 30
     ? '<div class="done-banner"><span class="txt">🎉 Tamamlandı — 30/30 okundu</span>'
-      + '<button class="btn add" data-action="archive" data-h="'+h+'">Arşive at</button></div>'
+      + (canManageArchive() ? '<button class="btn add" data-action="archive" data-h="'+h+'">Arşive at</button>' : '') + '</div>'
     : "";
   return '<section class="hatim-section" id="hatim-'+h+'">'
     + '<div class="sec-head"><div class="sec-title">'+h+'. HATİM <span class="sezon-chip">'+sezonTag(h)+'</span></div>'
@@ -2765,11 +2790,12 @@ function controlsHTML(){
 }
 
 function archiveHTML(){
-  if(state.archived.length === 0) return "";
+  const archList = archivedList();
+  if(archList.length === 0) return "";
   let inner = "";
   if(archiveOpen){
     const groups = {};
-    state.archived.slice().sort((a,b)=>a-b).forEach(function(h){ (groups[sezonNo(h)] = groups[sezonNo(h)] || []).push(h); });
+    archList.forEach(function(h){ (groups[sezonNo(h)] = groups[sezonNo(h)] || []).push(h); });
     Object.keys(groups).map(Number).sort(function(a,b){ return b - a; }).forEach(function(sz){
       const open = archSzIsOpen(sz);
       let body = "";
@@ -2788,7 +2814,7 @@ function archiveHTML(){
             + '<div class="arch-actions">'
             + '<button class="btn" data-action="arch-show" data-h="'+h+'">'+(show?'Gizle':'Detay')+'</button>'
             + '<button class="btn pdf" data-action="printpdf" data-h="'+h+'">🖨️ PDF</button>'
-            + '<button class="btn" data-action="arch-restore" data-h="'+h+'">Geri al</button>'
+            + (canManageArchive() ? '<button class="btn" data-action="arch-restore" data-h="'+h+'">Geri al</button>' : '')
             + (isAdmin ? '<button class="btn" data-action="del" data-h="'+h+'">Sil</button>' : '')
             + '</div></div>'+detail+'</div>';
         });
@@ -2798,7 +2824,7 @@ function archiveHTML(){
     });
   }
   return '<div class="archive"><button class="arch-head" data-action="arch-toggle">'
-    + '<span>📁 Arşiv · '+state.archived.length+' tamamlanmış hatim</span>'
+    + '<span>📁 Arşiv · '+archList.length+' tamamlanmış hatim</span>'
     + '<span>'+(archiveOpen?'▾':'▸')+'</span></button>'+inner+'</div>';
 }
 
@@ -3125,7 +3151,9 @@ function showCompletionModal(h){
     title:'🎉 '+h+'. Hatim Tamamlandı',
     body:'<div class="celebrate">Elhamdülillah, <b>'+h+'. hatim</b> hatmedildi.<br>'
         +'Merhum <b>HAFIZ HALİL KILIÇ</b> (Hacıbabamız) ruhuna.<br><br>'
-        +'<span class="dua">🤲 Hatim duası Perşembe akşamı yapılacaktır.</span></div>'+sezonDoneBlock(h),
+        +'<span class="dua">🤲 Hatim duası Perşembe akşamı yapılacaktır.</span></div>'
+        +(isArchived(h) ? '<div style="margin-top:10px;font-size:12px;color:var(--muted);text-align:center;">📁 Bu hatim otomatik olarak Arşiv’e alındı.</div>' : '')
+        +sezonDoneBlock(h),
     okText:'📲 WhatsApp\'ta duyur',
     cancelText:'Kapat',
     onOk:function(){ shareCompletion(h); }
@@ -3606,7 +3634,7 @@ function render(){
   if(activeHatim === 'mine') out += mineHTML();
   else if(activeHatim === 'daha') out += dahaHTML();
   else if(activeHatim != null) out += sectionHTML(activeHatim);
-  else out += '<div class="empty">Henüz açık hatim yok.'+(isAdmin?'<br>“＋ Yeni” ile bir hatim aç.':'')+'</div>';
+  else out += '<div class="empty">'+(archivedList().length ? 'Şu an açık hatim yok — tamamlananlar aşağıdaki 📁 Arşiv’de.' : 'Henüz açık hatim yok.')+(isAdmin?'<br>“＋ Yeni” ile bir hatim aç.':'')+'</div>';
   out += controlsHTML();
   out += archiveHTML();
   app.innerHTML = out;
@@ -4788,8 +4816,18 @@ function archiveHatim(h){
 function restoreHatim(h){
   autoBackup('Arşivden geri alma · '+h+'. hatim');
   delete expanded[h];
-  if(useFirebase){ fbPath('archived/'+h).remove(); fbPath('snapshots/'+h).remove(); }
-  else { state.archived = state.archived.filter(x=>x!==h); if(state.snapshots) delete state.snapshots[h]; save(); render(); }
+  const full = countDone(h) === 30;   // 30/30 ise otomatik arşiv tekrar devreye girmesin diye damga bırak
+  if(useFirebase){
+    const u = {};
+    u['archived/'+h] = null; u['snapshots/'+h] = null;
+    if(full) u['restored/'+h] = firebase.database.ServerValue.TIMESTAMP;
+    fbRoot().update(u);
+  } else {
+    state.archived = state.archived.filter(x=>x!==h);
+    if(state.snapshots) delete state.snapshots[h];
+    if(full){ state.restored = state.restored || {}; state.restored[h] = Date.now(); }
+    save(); render();
+  }
 }
 /* ---- V1.29: Tam sezon ekle (yönetici) -------------------------------------------
    Hatim sayısını bir sonraki sezon sınırına (30'un katı) tamamlar: 60 → 90, 65 → 90.
@@ -4843,6 +4881,7 @@ function doRemoveHatim(h){
     updates['readers/'+h] = null;
     updates['times/'+h] = null;
     updates['overrides/'+h] = null;
+    updates['restored/'+h] = null;
     if(h === state.hatimCount){
       let nc = state.hatimCount - 1;
       while(nc > 0 && state.removed.indexOf(nc) !== -1){ updates['removed/'+nc] = null; nc--; }
@@ -4860,6 +4899,7 @@ function doRemoveHatim(h){
   if(state.readers) delete state.readers[h];
   if(state.times) delete state.times[h];
   if(state.overrides) delete state.overrides[h];
+  if(state.restored) delete state.restored[h];
   if(h === state.hatimCount){
     state.hatimCount--;
     while(state.hatimCount > 0 && state.removed.indexOf(state.hatimCount) !== -1){
@@ -4921,7 +4961,7 @@ app.addEventListener('click', e=>{
           autoBackup('Tümünü sıfırla');
           expanded = {}; archiveOpen = false;
           if(useFirebase){ fbRoot().remove(); }
-          else { state = {hatimCount:1, done:{}, archived:[], removed:[], names:{}, snapshots:{}, readers:{}, times:{}, meta:{}, open:{}, inactive:{}, placeholder:{}, volunteer:{}, manuel:{}, overrides:{}, pcount:30}; save(); render(); }
+          else { state = {hatimCount:1, done:{}, archived:[], restored:{}, removed:[], names:{}, snapshots:{}, readers:{}, times:{}, meta:{}, open:{}, inactive:{}, placeholder:{}, volunteer:{}, manuel:{}, overrides:{}, pcount:30}; save(); render(); }
         }
       });
     }
